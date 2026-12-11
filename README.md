@@ -1,6 +1,6 @@
-# Triton Baseball Club
+# Tritons Baseball Club
 
-Static site for Triton Baseball Club in Tumwater, WA, built for GitHub Pages at [https://tykuehl.github.io/triton-baseball-club/](https://tykuehl.github.io/triton-baseball-club/).
+Static site for Tritons Baseball Club in Tumwater, WA, built for GitHub Pages at [https://tykuehl.github.io/triton-baseball-club/](https://tykuehl.github.io/triton-baseball-club/).
 
 There is no build step. `index.html`, `styles.css`, `script.js`, and `assets/` are served as-is. Paths are relative so the site works from the project subpath.
 
@@ -48,6 +48,10 @@ After this branch is on `main`:
 3. Open **Actions → Sync GameChanger schedule → Run workflow**.
 
 The workflow reads those secrets, updates `data/schedule.json`, and commits only when the file changed. The same run also refreshes each team’s Spring 2027 win-loss-tie record from GameChanger’s public team page. No secret is needed for the records. Rosters are not imported.
+
+## Contact form
+
+The contact form posts to [FormSubmit](https://formsubmit.co) at `tykuehl@gmail.com`. The first time a test message is submitted on the live site, FormSubmit emails `tykuehl@gmail.com` a one-click activation link. Open that link to turn on delivery.
 
 ## Turn on the team store
 
