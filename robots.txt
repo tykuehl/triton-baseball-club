@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tykuehl.github.io/triton-baseball-club/sitemap.xml
