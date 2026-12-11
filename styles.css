@@ -995,9 +995,27 @@ body.nav-open {
 }
 
 .player {
+  flex: 1 1 auto;
+  min-width: 0;
   font-weight: 600;
   font-size: 1.05rem;
   color: var(--ink);
+}
+
+.player-meta {
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: #3e5168;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.roster-legend {
+  margin: 0.7rem 0 0;
+  color: #3e5168;
+  font-size: 0.92rem;
 }
 
 @media (min-width: 720px) {
