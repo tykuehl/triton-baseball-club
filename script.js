@@ -21,7 +21,7 @@ function initNav() {
   const nav = document.querySelector("#site-nav");
   if (!toggle || !nav) return;
 
-  const mq = window.matchMedia("(max-width: 1099px)");
+  const mq = window.matchMedia("(max-width: 1179px)");
   const main = document.querySelector("main");
   const footer = document.querySelector(".site-footer");
   const label = toggle.querySelector(".sr-only");
