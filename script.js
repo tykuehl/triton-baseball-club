@@ -1,0 +1,693 @@
+"use strict";
+
+/**
+ * Online team store.
+ * Leave this as an empty string until the store is ready.
+ * When you set an http(s) URL, the shop button is shown and the
+ * "Online Team Store — Opening Soon" banner is hidden.
+ */
+const TEAM_STORE_URL = "";
+
+function ready(fn) {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", fn);
+  } else {
+    fn();
+  }
+}
+
+function initNav() {
+  const toggle = document.querySelector(".nav-toggle");
+  const nav = document.querySelector("#site-nav");
+  if (!toggle || !nav) return;
+
+  const mq = window.matchMedia("(max-width: 1179px)");
+  const main = document.querySelector("main");
+  const footer = document.querySelector(".site-footer");
+  const label = toggle.querySelector(".sr-only");
+  let open = false;
+
+  function inertOk(el, value) {
+    if (el && "inert" in el) el.inert = value;
+  }
+
+  function setOpen(next) {
+    open = next;
+    const mobile = mq.matches;
+    nav.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (label) label.textContent = open ? "Close menu" : "Menu";
+    document.body.classList.toggle("nav-open", open && mobile);
+    inertOk(nav, mobile && !open);
+    inertOk(main, mobile && open);
+    inertOk(footer, mobile && open);
+    if (open) {
+      const first = nav.querySelector("a");
+      if (first) first.focus();
+    }
+  }
+
+  toggle.addEventListener("click", () => {
+    const willOpen = toggle.getAttribute("aria-expanded") !== "true";
+    setOpen(willOpen);
+    if (!willOpen) toggle.focus();
+  });
+
+  nav.addEventListener("click", (event) => {
+    if (event.target.closest("a") && mq.matches) setOpen(false);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && open) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  function sync() {
+    if (!mq.matches) {
+      setOpen(false);
+      inertOk(nav, false);
+      inertOk(main, false);
+      inertOk(footer, false);
+      document.body.classList.remove("nav-open");
+    } else if (!open) {
+      inertOk(nav, true);
+    }
+  }
+
+  if (typeof mq.addEventListener === "function") {
+    mq.addEventListener("change", sync);
+  }
+  sync();
+}
+
+function safeStoreUrl(value) {
+  const raw = (value || "").trim();
+  if (!raw) return "";
+  try {
+    const url = new URL(raw, window.location.href);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+  } catch (error) {
+    return "";
+  }
+  return "";
+}
+
+function initStore() {
+  const url = safeStoreUrl(TEAM_STORE_URL);
+  if (!url) return;
+  document.querySelectorAll("[data-store-link]").forEach((link) => {
+    link.href = url;
+    link.hidden = false;
+  });
+  document.querySelectorAll("[data-store-soon]").forEach((el) => {
+    el.hidden = true;
+  });
+}
+
+function initCoiRequest() {
+  const link = document.querySelector("#request-coi");
+  const topic = document.querySelector("#contact-topic");
+  const form = document.querySelector("#contact-form");
+  if (!topic || !form) return;
+  const coiTopic = "Certificate of Insurance (COI) Request";
+
+  function selectCoi() {
+    topic.value = coiTopic;
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+    topic.focus({ preventScroll: true });
+  }
+
+  if (link) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      selectCoi();
+    });
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (window.location.hash === "#coi" || params.get("topic") === "coi") {
+    selectCoi();
+  }
+}
+
+function initPrint() {
+  document.querySelectorAll("[data-print]").forEach((button) => {
+    button.addEventListener("click", () => window.print());
+  });
+}
+
+function initLightbox() {
+  const dialog = document.querySelector("#lightbox");
+  if (!dialog || typeof dialog.showModal !== "function") return;
+  const caption = dialog.querySelector("figcaption");
+  const closeBtn = dialog.querySelector("[data-lightbox-close]");
+  const figure = dialog.querySelector("figure");
+  if (!caption || !figure) return;
+  let img = dialog.querySelector("img");
+  if (!img) {
+    img = document.createElement("img");
+    img.alt = "";
+    figure.insertBefore(img, caption);
+  }
+
+  document.querySelectorAll("[data-full]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const full = button.getAttribute("data-full");
+      const text = button.getAttribute("data-caption") || "";
+      if (!full) return;
+      img.src = full;
+      img.alt = text;
+      caption.textContent = text;
+      dialog.showModal();
+    });
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => dialog.close());
+  }
+
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog.addEventListener("close", () => {
+    img.removeAttribute("src");
+  });
+}
+
+const PACIFIC = "America/Los_Angeles";
+const EMPTY_SCHEDULE = "No events scheduled yet — syncs automatically from GameChanger";
+const NO_FINALS = "No final scores yet — Spring 2027 opens Jan 29";
+let gcLinks = {};
+
+function loadScheduleJson() {
+  const needed = document.querySelector("[data-record], #schedule-list, #records-root");
+  if (!needed) return Promise.resolve(null);
+  return fetch("data/schedule.json", { cache: "no-cache" })
+    .then((response) => {
+      if (!response.ok) throw new Error("schedule");
+      return response.json();
+    })
+    .then((json) => (json && typeof json === "object" ? json : { events: [], teams: {} }))
+    .catch(() => null);
+}
+
+function initSchedule(schedulePromise) {
+  const list = document.querySelector("#schedule-list");
+  const teamTabs = [...document.querySelectorAll(".team-filters [role='tab']")];
+  const statusTabs = [...document.querySelectorAll(".status-filters [role='tab']")];
+  if (!list || teamTabs.length === 0) return;
+
+  let activeTeam = "all";
+  let activeStatus = "all";
+  let data = null;
+  let failed = false;
+
+  function wireTabs(tabs, read, apply) {
+    tabs.forEach((button, index) => {
+      button.addEventListener("click", () => apply(read(button), button));
+      button.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        const direction = event.key === "ArrowRight" ? 1 : -1;
+        const next = tabs[(index + direction + tabs.length) % tabs.length];
+        next.focus();
+        apply(read(next), next);
+      });
+    });
+  }
+
+  function selectTeam(team, tab) {
+    activeTeam = team;
+    teamTabs.forEach((button) => button.setAttribute("aria-selected", button === tab ? "true" : "false"));
+    if (tab && tab.id) list.setAttribute("aria-labelledby", tab.id);
+    render();
+  }
+
+  function selectStatus(status, tab) {
+    activeStatus = status;
+    statusTabs.forEach((button) => button.setAttribute("aria-selected", button === tab ? "true" : "false"));
+    render();
+  }
+
+  wireTabs(teamTabs, (button) => button.getAttribute("data-team") || "all", selectTeam);
+  wireTabs(statusTabs, (button) => button.getAttribute("data-status") || "all", selectStatus);
+
+  function render() {
+    if (failed) return;
+    list.replaceChildren();
+    if (!data) {
+      list.append(note("Loading schedule…", "schedule-status"));
+      return;
+    }
+    const events = (data.events || []).filter((event) => event && event.start && (activeTeam === "all" || event.team === activeTeam));
+    events.sort((a, b) => String(a.start).localeCompare(String(b.start)) || String(a.title || "").localeCompare(String(b.title || "")));
+    const blocks = filterBlocks(groupSchedule(events), activeStatus);
+    if (blocks.length === 0) {
+      const message = activeStatus === "results" ? NO_FINALS : EMPTY_SCHEDULE;
+      list.append(note(message, "schedule-empty"));
+      return;
+    }
+    blocks.forEach((block) => {
+      if (block.type === "tournament") list.append(tournamentCard(block.tournament, block.games));
+      else list.append(gameCard(block.event));
+    });
+  }
+
+  render();
+  schedulePromise.then((json) => {
+    if (!json) {
+      failed = true;
+      list.replaceChildren();
+      list.append(note("Schedule could not be loaded. Brackets and family updates are posted in GameChanger.", "schedule-empty"));
+      return;
+    }
+    data = json;
+    gcLinks = {};
+    Object.entries(json.teams || {}).forEach(([team, info]) => {
+      if (info && info.gamechanger) gcLinks[team] = info.gamechanger;
+    });
+    applyRecords(json.teams);
+    render();
+  });
+}
+
+function note(text, className) {
+  const paragraph = document.createElement("p");
+  paragraph.className = className;
+  paragraph.textContent = text;
+  return paragraph;
+}
+
+function applyRecords(teams) {
+  if (!teams) return;
+  document.querySelectorAll("[data-record]").forEach((node) => {
+    const record = teams[node.getAttribute("data-record")] && teams[node.getAttribute("data-record")].record;
+    if (!record) return;
+    const win = Number(record.win) || 0;
+    const loss = Number(record.loss) || 0;
+    const tie = Number(record.tie) || 0;
+    const score = node.querySelector(".record-score");
+    const sr = node.querySelector(".record-sr");
+    if (score) score.textContent = win + "–" + loss + "–" + tie;
+    if (sr) sr.textContent = "Spring 2027 record, " + win + " wins, " + loss + " losses, " + tie + " ties";
+  });
+}
+
+function upcomingEvents(events) {
+  const today = pacificToday();
+  const now = Date.now();
+  return events
+    .filter((event) => event && event.start && (event.allDay ? (event.end || event.start) >= today : Date.parse(event.end || event.start) >= now))
+    .sort((a, b) => String(a.start).localeCompare(String(b.start)) || String(a.title || "").localeCompare(String(b.title || "")));
+}
+
+function pacificToday() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: PACIFIC,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function dayKey(event) {
+  if (event.allDay) return String(event.start).slice(0, 10);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: PACIFIC,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(event.start));
+}
+
+function formatDayHeading(value) {
+  const parts = value.split("-").map(Number);
+  const noon = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12));
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(noon);
+}
+
+function formatClock(iso) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: PACIFIC,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+function clockRange(start, end) {
+  const open = formatClock(start);
+  if (!end) return open + " PT";
+  return open + "–" + formatClock(end) + " PT";
+}
+
+function formatRange(start, end) {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const s = start.slice(0, 10).split("-").map(Number);
+  const e = end.slice(0, 10).split("-").map(Number);
+  if (s[0] === e[0] && s[1] === e[1]) return months[s[1] - 1] + " " + s[2] + "–" + e[2] + ", " + s[0];
+  if (s[0] === e[0]) return months[s[1] - 1] + " " + s[2] + "–" + months[e[1] - 1] + " " + e[2] + ", " + s[0];
+  return months[s[1] - 1] + " " + s[2] + ", " + s[0] + " – " + months[e[1] - 1] + " " + e[2] + ", " + e[0];
+}
+
+function eventKind(event) {
+  if (event.kind === "tournament" || event.kind === "game" || event.kind === "event") return event.kind;
+  const title = event.title || "";
+  const detail = event.detail || "";
+  const matchup = /(?:^|\s)(?:@|vs\.?|versus)(?:\s|$)/i.test(title);
+  const tournamentWord = /\b(tournaments?|classics?|bash|showcase|invitational|jamboree)\b/i.test(title + " " + detail);
+  const multi = event.start && event.end && String(event.start).slice(0, 10) !== String(event.end).slice(0, 10);
+  if (matchup && !event.allDay) return "game";
+  if (event.allDay || multi || (tournamentWord && !matchup)) return "tournament";
+  if (matchup) return "game";
+  return "event";
+}
+
+function dateOnly(value) {
+  return String(value || "").slice(0, 10);
+}
+
+function groupSchedule(events) {
+  const claimed = new Set();
+  const blocks = [];
+  events.filter((event) => eventKind(event) === "tournament").forEach((tournament) => {
+    const games = events.filter((event) => {
+      if (event === tournament || event.team !== tournament.team || eventKind(event) === "tournament") return false;
+      return dayKey(event) >= dateOnly(tournament.start) && dayKey(event) <= dateOnly(tournament.end || tournament.start);
+    });
+    games.forEach((game) => claimed.add(game));
+    games.sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    blocks.push({ type: "tournament", tournament: tournament, games: games, sort: dateOnly(tournament.start) });
+  });
+  events.forEach((event) => {
+    if (eventKind(event) === "tournament" || claimed.has(event)) return;
+    blocks.push({ type: "item", event: event, sort: event.start });
+  });
+  blocks.sort((a, b) => String(a.sort).localeCompare(String(b.sort)) || String((a.tournament || a.event).title || "").localeCompare(String((b.tournament || b.event).title || "")));
+  return blocks;
+}
+
+function kindPill(text, modifier) {
+  const pill = document.createElement("span");
+  pill.className = "kind-pill " + modifier;
+  pill.textContent = text;
+  return pill;
+}
+
+function teamBadge(team) {
+  const badge = document.createElement("p");
+  badge.className = "team-badge";
+  badge.textContent = team || "";
+  return badge;
+}
+
+function placeLine(event) {
+  return [event.field, event.location].filter(Boolean).join(" · ");
+}
+
+function tournamentCard(event, games) {
+  const article = document.createElement("article");
+  article.className = "tournament-card";
+  const top = document.createElement("div");
+  top.className = "game-top";
+  const multi = dateOnly(event.end) && dateOnly(event.end) !== dateOnly(event.start);
+  top.append(kindPill(multi ? "Multi-day event" : "Tournament", "kind-pill-tournament"), teamBadge(event.team));
+  const dates = document.createElement("p");
+  dates.className = "tournament-dates";
+  dates.textContent = multi ? formatRange(event.start, event.end) : formatDayHeading(dateOnly(event.start));
+  const title = document.createElement("h3");
+  title.textContent = event.title || "";
+  article.append(top, dates, title);
+  if (event.detail) {
+    const detail = document.createElement("p");
+    detail.className = "tournament-detail";
+    detail.textContent = event.detail;
+    article.append(detail);
+  }
+  const place = placeLine(event);
+  if (place) {
+    const line = document.createElement("p");
+    line.className = "tournament-place";
+    line.textContent = place;
+    article.append(line);
+  }
+  if (!games.length) {
+    const tba = document.createElement("p");
+    tba.className = "tournament-tba";
+    tba.textContent = "Game times & matchups TBA";
+    article.append(tba);
+  } else {
+    const nested = document.createElement("div");
+    nested.className = "nested-games";
+    const label = document.createElement("p");
+    label.className = "nested-label";
+    label.textContent = "Scheduled games";
+    nested.append(label);
+    games.forEach((game) => nested.append(gameCard(game)));
+    article.append(nested);
+  }
+  return article;
+}
+
+function filterBlocks(blocks, statusFilter) {
+  const today = pacificToday();
+  if (statusFilter === "results") {
+    return blocks.flatMap((block) => {
+      if (block.type === "tournament") {
+        const finals = block.games.filter((game) => game.status === "final");
+        return finals.length ? [{ type: "tournament", tournament: block.tournament, games: finals, sort: block.sort }] : [];
+      }
+      return block.event.status === "final" ? [block] : [];
+    });
+  }
+  if (statusFilter === "upcoming") {
+    return blocks.flatMap((block) => {
+      if (block.type === "tournament") {
+        const upcoming = block.games.filter((game) => game.status !== "final");
+        const end = dateOnly(block.tournament.end || block.tournament.start);
+        if (end < today && upcoming.length === 0) return [];
+        return [{ type: "tournament", tournament: block.tournament, games: upcoming, sort: block.sort }];
+      }
+      return block.event.status === "final" ? [] : [block];
+    });
+  }
+  return blocks;
+}
+
+function resultPill(event) {
+  if (event.status === "in_progress") {
+    const pill = document.createElement("p");
+    pill.className = "result-pill result-live";
+    pill.textContent = "In progress";
+    return pill;
+  }
+  if (event.status !== "final" || !event.result) return null;
+  const hasScore = event.team_score != null && event.opponent_score != null;
+  const score = hasScore ? " " + event.team_score + "–" + event.opponent_score : "";
+  const pill = document.createElement("p");
+  pill.className = "result-pill result-" + String(event.result).toLowerCase();
+  pill.textContent = "FINAL · " + event.result + score;
+  return pill;
+}
+
+function gameCard(event) {
+  const kind = eventKind(event);
+  const article = document.createElement("article");
+  article.className = kind === "event" ? "game game-event" : "game";
+  const top = document.createElement("div");
+  top.className = "game-top";
+  const time = document.createElement("p");
+  time.className = "game-time";
+  const when = kind === "game" || !event.allDay
+    ? formatShortDay(dayKey(event)) + " · " + clockRange(event.start, event.end)
+    : (event.end && dateOnly(event.end) !== dateOnly(event.start) ? formatRange(event.start, event.end) : "All day");
+  time.textContent = when;
+  top.append(
+    kindPill(kind === "event" ? "Event" : "Game", kind === "event" ? "kind-pill-event" : "kind-pill-game"),
+    teamBadge(event.team)
+  );
+  const title = document.createElement("h3");
+  title.textContent = event.title || "";
+  article.append(top, time, title);
+  if (event.detail) {
+    const detail = document.createElement("p");
+    detail.className = "game-detail";
+    detail.textContent = event.detail;
+    article.append(detail);
+  }
+  const place = placeLine(event);
+  if (place) {
+    const line = document.createElement("p");
+    line.className = "game-place";
+    line.textContent = place;
+    article.append(line);
+  }
+  const pill = resultPill(event);
+  if (pill) article.append(pill);
+  if (event.status === "final" && gcLinks[event.team]) {
+    const link = document.createElement("a");
+    link.className = "box-score";
+    link.href = gcLinks[event.team];
+    link.textContent = "Full box score on GameChanger";
+    article.append(link);
+  }
+  return article;
+}
+
+function formatShortDay(value) {
+  const parts = value.split("-").map(Number);
+  const noon = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12));
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  }).format(noon);
+}
+
+function recordTotals(teams) {
+  return ["10U", "11U", "12U"].reduce((total, team) => {
+    const record = teams && teams[team] && teams[team].record ? teams[team].record : {};
+    total.win += Number(record.win) || 0;
+    total.loss += Number(record.loss) || 0;
+    total.tie += Number(record.tie) || 0;
+    return total;
+  }, { win: 0, loss: 0, tie: 0 });
+}
+
+function winPercent(win, loss, tie) {
+  const played = win + loss + tie;
+  if (!played) return null;
+  const pct = win / played;
+  return Number.isFinite(pct) ? pct : null;
+}
+
+function formatWinPercent(win, loss, tie) {
+  const pct = winPercent(win, loss, tie);
+  if (pct == null) return "—";
+  const text = pct.toFixed(3);
+  return text.charAt(0) === "0" ? text.slice(1) : text;
+}
+
+function formatRecord(win, loss, tie) {
+  return win + "–" + loss + "–" + tie;
+}
+
+function runDifferential(events) {
+  let scored = 0;
+  let diff = 0;
+  (events || []).forEach((event) => {
+    if (event.status !== "final" || event.team_score == null || event.opponent_score == null) return;
+    scored += 1;
+    diff += Number(event.team_score) - Number(event.opponent_score);
+  });
+  return scored ? diff : null;
+}
+
+function formatDiff(diff) {
+  if (diff == null || Number.isNaN(diff)) return "—";
+  if (diff > 0) return "+" + diff;
+  return String(diff);
+}
+
+function nextScheduledGame(events, team) {
+  const now = Date.now();
+  return (events || [])
+    .filter((event) => event.team === team && eventKind(event) === "game" && event.status !== "final")
+    .filter((event) => {
+      const start = Date.parse(event.start);
+      return Number.isFinite(start) && start >= now;
+    })
+    .sort((a, b) => String(a.start).localeCompare(String(b.start)))[0] || null;
+}
+
+function initRecords(schedulePromise) {
+  const root = document.querySelector("#records-root");
+  if (!root) return;
+  schedulePromise.then((json) => {
+    if (!json) {
+      const banner = document.querySelector("#club-record");
+      if (banner) banner.textContent = "—";
+      return;
+    }
+    const teams = json.teams || {};
+    const totals = recordTotals(teams);
+    const played = totals.win + totals.loss + totals.tie;
+    const recordNode = document.querySelector("#club-record");
+    const pctNode = document.querySelector("#club-pct");
+    const gamesNode = document.querySelector("#club-games");
+    const diffNode = document.querySelector("#club-diff");
+    if (recordNode) recordNode.textContent = formatRecord(totals.win, totals.loss, totals.tie);
+    if (pctNode) pctNode.textContent = formatWinPercent(totals.win, totals.loss, totals.tie);
+    if (gamesNode) gamesNode.textContent = String(played);
+    if (diffNode) diffNode.textContent = formatDiff(runDifferential(json.events));
+    document.querySelectorAll("[data-standing]").forEach((card) => {
+      const team = card.getAttribute("data-standing");
+      const record = teams[team] && teams[team].record ? teams[team].record : { win: 0, loss: 0, tie: 0 };
+      const win = Number(record.win) || 0;
+      const loss = Number(record.loss) || 0;
+      const tie = Number(record.tie) || 0;
+      const recordLine = card.querySelector("[data-standing-record]");
+      const pctLine = card.querySelector("[data-standing-pct]");
+      const nextLine = card.querySelector("[data-standing-next]");
+      if (recordLine) recordLine.textContent = formatRecord(win, loss, tie);
+      if (pctLine) pctLine.textContent = formatWinPercent(win, loss, tie);
+      if (nextLine) {
+        const next = nextScheduledGame(json.events, team);
+        nextLine.replaceChildren();
+        if (!next) {
+          nextLine.textContent = "Schedule TBA";
+        } else {
+          const when = document.createElement("span");
+          when.className = "next-when";
+          when.textContent = formatShortDay(dayKey(next)) + " · " + clockRange(next.start, next.end);
+          const title = document.createElement("span");
+          title.className = "next-title";
+          title.textContent = next.title || "";
+          nextLine.append(when, title);
+        }
+      }
+    });
+    const recent = document.querySelector("#recent-scores");
+    if (!recent) return;
+    const finals = (json.events || [])
+      .filter((event) => event.status === "final" && event.result)
+      .sort((a, b) => String(b.start).localeCompare(String(a.start)));
+    if (!finals.length) return;
+    recent.replaceChildren();
+    finals.forEach((event) => {
+      const item = document.createElement("article");
+      item.className = "recent-score";
+      const pill = resultPill(event);
+      const title = document.createElement("h3");
+      title.textContent = event.title || "";
+      const meta = document.createElement("p");
+      meta.textContent = (event.team || "") + " · " + formatShortDay(dayKey(event));
+      if (pill) item.append(pill);
+      item.append(title, meta);
+      recent.append(item);
+    });
+  });
+}
+
+ready(() => {
+  initNav();
+  initStore();
+  initCoiRequest();
+  initPrint();
+  initLightbox();
+  const schedulePromise = loadScheduleJson();
+  schedulePromise.then((json) => {
+    if (json) applyRecords(json.teams);
+  });
+  initSchedule(schedulePromise);
+  initRecords(schedulePromise);
+});
