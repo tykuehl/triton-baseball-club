@@ -23,7 +23,7 @@ function initNav() {
   const nav = document.querySelector("#site-nav");
   if (!toggle || !nav) return;
 
-  const mq = window.matchMedia("(max-width: 979px)");
+  const mq = window.matchMedia("(max-width: 1099px)");
   const main = document.querySelector("main");
   const footer = document.querySelector(".site-footer");
   const label = toggle.querySelector(".sr-only");
@@ -173,36 +173,61 @@ function initLightbox() {
 
 const PACIFIC = "America/Los_Angeles";
 const EMPTY_SCHEDULE = "No events scheduled yet — syncs automatically from GameChanger";
+const NO_FINALS = "No final scores yet — Spring 2027 opens Jan 29";
+let gcLinks = {};
 
-function initSchedule() {
+function loadScheduleJson() {
+  const needed = document.querySelector("[data-record], #schedule-list, #records-root");
+  if (!needed) return Promise.resolve(null);
+  return fetch("data/schedule.json", { cache: "no-cache" })
+    .then((response) => {
+      if (!response.ok) throw new Error("schedule");
+      return response.json();
+    })
+    .then((json) => (json && typeof json === "object" ? json : { events: [], teams: {} }))
+    .catch(() => null);
+}
+
+function initSchedule(schedulePromise) {
   const list = document.querySelector("#schedule-list");
-  const tabs = [...document.querySelectorAll(".filters [role='tab']")];
-  if (!list || tabs.length === 0) return;
+  const teamTabs = [...document.querySelectorAll(".team-filters [role='tab']")];
+  const statusTabs = [...document.querySelectorAll(".status-filters [role='tab']")];
+  if (!list || teamTabs.length === 0) return;
 
-  let active = "all";
+  let activeTeam = "all";
+  let activeStatus = "all";
   let data = null;
   let failed = false;
 
-  function select(team, tab) {
-    active = team;
-    tabs.forEach((button) => {
-      button.setAttribute("aria-selected", button === tab ? "true" : "false");
+  function wireTabs(tabs, read, apply) {
+    tabs.forEach((button, index) => {
+      button.addEventListener("click", () => apply(read(button), button));
+      button.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        const direction = event.key === "ArrowRight" ? 1 : -1;
+        const next = tabs[(index + direction + tabs.length) % tabs.length];
+        next.focus();
+        apply(read(next), next);
+      });
     });
-    if (tab.id) list.setAttribute("aria-labelledby", tab.id);
+  }
+
+  function selectTeam(team, tab) {
+    activeTeam = team;
+    teamTabs.forEach((button) => button.setAttribute("aria-selected", button === tab ? "true" : "false"));
+    if (tab && tab.id) list.setAttribute("aria-labelledby", tab.id);
     render();
   }
 
-  tabs.forEach((button, index) => {
-    button.addEventListener("click", () => select(button.getAttribute("data-team") || "all", button));
-    button.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-      event.preventDefault();
-      const direction = event.key === "ArrowRight" ? 1 : -1;
-      const next = tabs[(index + direction + tabs.length) % tabs.length];
-      next.focus();
-      select(next.getAttribute("data-team") || "all", next);
-    });
-  });
+  function selectStatus(status, tab) {
+    activeStatus = status;
+    statusTabs.forEach((button) => button.setAttribute("aria-selected", button === tab ? "true" : "false"));
+    render();
+  }
+
+  wireTabs(teamTabs, (button) => button.getAttribute("data-team") || "all", selectTeam);
+  wireTabs(statusTabs, (button) => button.getAttribute("data-status") || "all", selectStatus);
 
   function render() {
     if (failed) return;
@@ -211,36 +236,36 @@ function initSchedule() {
       list.append(note("Loading schedule…", "schedule-status"));
       return;
     }
-    const events = upcomingEvents(data.events || []).filter((event) => {
-      return active === "all" || event.team === active;
-    });
-    if (events.length === 0) {
-      list.append(note(EMPTY_SCHEDULE, "schedule-empty"));
+    const events = (data.events || []).filter((event) => event && event.start && (activeTeam === "all" || event.team === activeTeam));
+    events.sort((a, b) => String(a.start).localeCompare(String(b.start)) || String(a.title || "").localeCompare(String(b.title || "")));
+    const blocks = filterBlocks(groupSchedule(events), activeStatus);
+    if (blocks.length === 0) {
+      const message = activeStatus === "results" ? NO_FINALS : EMPTY_SCHEDULE;
+      list.append(note(message, "schedule-empty"));
       return;
     }
-    groupSchedule(events).forEach((block) => {
+    blocks.forEach((block) => {
       if (block.type === "tournament") list.append(tournamentCard(block.tournament, block.games));
       else list.append(gameCard(block.event));
     });
   }
 
   render();
-
-  fetch("data/schedule.json", { cache: "no-cache" })
-    .then((response) => {
-      if (!response.ok) throw new Error("schedule");
-      return response.json();
-    })
-    .then((json) => {
-      data = json && typeof json === "object" ? json : { events: [] };
-      applyRecords(data.teams);
-      render();
-    })
-    .catch(() => {
+  schedulePromise.then((json) => {
+    if (!json) {
       failed = true;
       list.replaceChildren();
       list.append(note("Schedule could not be loaded. Brackets and family updates are posted in GameChanger.", "schedule-empty"));
+      return;
+    }
+    data = json;
+    gcLinks = {};
+    Object.entries(json.teams || {}).forEach(([team, info]) => {
+      if (info && info.gamechanger) gcLinks[team] = info.gamechanger;
     });
+    applyRecords(json.teams);
+    render();
+  });
 }
 
 function note(text, className) {
@@ -426,6 +451,47 @@ function tournamentCard(event, games) {
   return article;
 }
 
+function filterBlocks(blocks, statusFilter) {
+  const today = pacificToday();
+  if (statusFilter === "results") {
+    return blocks.flatMap((block) => {
+      if (block.type === "tournament") {
+        const finals = block.games.filter((game) => game.status === "final");
+        return finals.length ? [{ type: "tournament", tournament: block.tournament, games: finals, sort: block.sort }] : [];
+      }
+      return block.event.status === "final" ? [block] : [];
+    });
+  }
+  if (statusFilter === "upcoming") {
+    return blocks.flatMap((block) => {
+      if (block.type === "tournament") {
+        const upcoming = block.games.filter((game) => game.status !== "final");
+        const end = dateOnly(block.tournament.end || block.tournament.start);
+        if (end < today && upcoming.length === 0) return [];
+        return [{ type: "tournament", tournament: block.tournament, games: upcoming, sort: block.sort }];
+      }
+      return block.event.status === "final" ? [] : [block];
+    });
+  }
+  return blocks;
+}
+
+function resultPill(event) {
+  if (event.status === "in_progress") {
+    const pill = document.createElement("p");
+    pill.className = "result-pill result-live";
+    pill.textContent = "In progress";
+    return pill;
+  }
+  if (event.status !== "final" || !event.result) return null;
+  const hasScore = event.team_score != null && event.opponent_score != null;
+  const score = hasScore ? " " + event.team_score + "–" + event.opponent_score : "";
+  const pill = document.createElement("p");
+  pill.className = "result-pill result-" + String(event.result).toLowerCase();
+  pill.textContent = "FINAL · " + event.result + score;
+  return pill;
+}
+
 function gameCard(event) {
   const kind = eventKind(event);
   const article = document.createElement("article");
@@ -458,6 +524,15 @@ function gameCard(event) {
     line.textContent = place;
     article.append(line);
   }
+  const pill = resultPill(event);
+  if (pill) article.append(pill);
+  if (event.status === "final" && gcLinks[event.team]) {
+    const link = document.createElement("a");
+    link.className = "box-score";
+    link.href = gcLinks[event.team];
+    link.textContent = "Full box score on GameChanger";
+    article.append(link);
+  }
   return article;
 }
 
@@ -472,11 +547,141 @@ function formatShortDay(value) {
   }).format(noon);
 }
 
+function recordTotals(teams) {
+  return ["10U", "11U", "12U"].reduce((total, team) => {
+    const record = teams && teams[team] && teams[team].record ? teams[team].record : {};
+    total.win += Number(record.win) || 0;
+    total.loss += Number(record.loss) || 0;
+    total.tie += Number(record.tie) || 0;
+    return total;
+  }, { win: 0, loss: 0, tie: 0 });
+}
+
+function winPercent(win, loss, tie) {
+  const played = win + loss + tie;
+  if (!played) return null;
+  const pct = win / played;
+  return Number.isFinite(pct) ? pct : null;
+}
+
+function formatWinPercent(win, loss, tie) {
+  const pct = winPercent(win, loss, tie);
+  if (pct == null) return "—";
+  const text = pct.toFixed(3);
+  return text.charAt(0) === "0" ? text.slice(1) : text;
+}
+
+function formatRecord(win, loss, tie) {
+  return win + "–" + loss + "–" + tie;
+}
+
+function runDifferential(events) {
+  let scored = 0;
+  let diff = 0;
+  (events || []).forEach((event) => {
+    if (event.status !== "final" || event.team_score == null || event.opponent_score == null) return;
+    scored += 1;
+    diff += Number(event.team_score) - Number(event.opponent_score);
+  });
+  return scored ? diff : null;
+}
+
+function formatDiff(diff) {
+  if (diff == null || Number.isNaN(diff)) return "—";
+  if (diff > 0) return "+" + diff;
+  return String(diff);
+}
+
+function nextScheduledGame(events, team) {
+  const now = Date.now();
+  return (events || [])
+    .filter((event) => event.team === team && eventKind(event) === "game" && event.status !== "final")
+    .filter((event) => {
+      const start = Date.parse(event.start);
+      return Number.isFinite(start) && start >= now;
+    })
+    .sort((a, b) => String(a.start).localeCompare(String(b.start)))[0] || null;
+}
+
+function initRecords(schedulePromise) {
+  const root = document.querySelector("#records-root");
+  if (!root) return;
+  schedulePromise.then((json) => {
+    if (!json) {
+      const banner = document.querySelector("#club-record");
+      if (banner) banner.textContent = "—";
+      return;
+    }
+    const teams = json.teams || {};
+    const totals = recordTotals(teams);
+    const played = totals.win + totals.loss + totals.tie;
+    const recordNode = document.querySelector("#club-record");
+    const pctNode = document.querySelector("#club-pct");
+    const gamesNode = document.querySelector("#club-games");
+    const diffNode = document.querySelector("#club-diff");
+    if (recordNode) recordNode.textContent = formatRecord(totals.win, totals.loss, totals.tie);
+    if (pctNode) pctNode.textContent = formatWinPercent(totals.win, totals.loss, totals.tie);
+    if (gamesNode) gamesNode.textContent = String(played);
+    if (diffNode) diffNode.textContent = formatDiff(runDifferential(json.events));
+    document.querySelectorAll("[data-standing]").forEach((card) => {
+      const team = card.getAttribute("data-standing");
+      const record = teams[team] && teams[team].record ? teams[team].record : { win: 0, loss: 0, tie: 0 };
+      const win = Number(record.win) || 0;
+      const loss = Number(record.loss) || 0;
+      const tie = Number(record.tie) || 0;
+      const recordLine = card.querySelector("[data-standing-record]");
+      const pctLine = card.querySelector("[data-standing-pct]");
+      const nextLine = card.querySelector("[data-standing-next]");
+      if (recordLine) recordLine.textContent = formatRecord(win, loss, tie);
+      if (pctLine) pctLine.textContent = formatWinPercent(win, loss, tie);
+      if (nextLine) {
+        const next = nextScheduledGame(json.events, team);
+        nextLine.replaceChildren();
+        if (!next) {
+          nextLine.textContent = "Schedule TBA";
+        } else {
+          const when = document.createElement("span");
+          when.className = "next-when";
+          when.textContent = formatShortDay(dayKey(next)) + " · " + clockRange(next.start, next.end);
+          const title = document.createElement("span");
+          title.className = "next-title";
+          title.textContent = next.title || "";
+          nextLine.append(when, title);
+        }
+      }
+    });
+    const recent = document.querySelector("#recent-scores");
+    if (!recent) return;
+    const finals = (json.events || [])
+      .filter((event) => event.status === "final" && event.result)
+      .sort((a, b) => String(b.start).localeCompare(String(a.start)));
+    if (!finals.length) return;
+    recent.replaceChildren();
+    finals.forEach((event) => {
+      const item = document.createElement("article");
+      item.className = "recent-score";
+      const pill = resultPill(event);
+      const title = document.createElement("h3");
+      title.textContent = event.title || "";
+      const meta = document.createElement("p");
+      meta.textContent = (event.team || "") + " · " + formatShortDay(dayKey(event));
+      if (pill) item.append(pill);
+      item.append(title, meta);
+      recent.append(item);
+    });
+  });
+}
+
 ready(() => {
   initNav();
   initStore();
   initCopy();
   initPrint();
   initLightbox();
-  initSchedule();
+  const schedulePromise = loadScheduleJson();
+  schedulePromise.then((json) => {
+    if (json) applyRecords(json.teams);
+  });
+  initSchedule(schedulePromise);
+  initRecords(schedulePromise);
 });

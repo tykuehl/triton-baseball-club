@@ -26,7 +26,9 @@ Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
 
 ## Pages
 
-- `index.html` — home: philosophy, Spring 2027 teams, rosters, records, schedule, gear preview, insurance / COI contact
+- `index.html` — home: philosophy, Spring 2027 teams, rosters, key dates, gear preview, contact
+- `schedule.html` — tournaments, games, and final scores
+- `records.html` — combined Spring 2027 record and team standings
 - `gear.html` — uniform and hat gallery, fan gear, store placeholder
 - `404.html` — missing-page fallback
 

@@ -366,6 +366,195 @@ def fetch_team_events(team: str, url: str) -> list[dict] | None:
         return None
 
 
+def parse_instant(value: str) -> datetime | None:
+    if not value:
+        return None
+    text = str(value).strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        day = datetime.strptime(text, "%Y-%m-%d").date()
+        return datetime.combine(day, datetime.min.time(), PACIFIC).astimezone(timezone.utc)
+    text = text.replace("Z", "+00:00")
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=PACIFIC)
+    return parsed.astimezone(timezone.utc)
+
+
+def maybe_int(value):
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return int(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if re.fullmatch(r"-?\d+", text):
+            return int(text)
+    return None
+
+
+def first_int(*values):
+    for value in values:
+        number = maybe_int(value)
+        if number is not None:
+            return number
+    return None
+
+
+def opponent_name(title: str) -> str:
+    match = re.search(r"(?:@|vs\.?|versus)\s+(.+)$", title or "", re.IGNORECASE)
+    return re.sub(r"\s+", " ", match.group(1)).strip() if match else ""
+
+
+def names_match(left: str, right: str) -> bool:
+    def fold(value: str) -> str:
+        return re.sub(r"[^a-z0-9]+", "", (value or "").lower())
+
+    folded_left, folded_right = fold(left), fold(right)
+    if not folded_left or not folded_right:
+        return False
+    return folded_left == folded_right or folded_left in folded_right or folded_right in folded_left
+
+
+def fetch_public_games(team: str) -> list | None:
+    team_id = PUBLIC_TEAM_IDS[team]
+    url = f"https://api.team-manager.gc.com/public/teams/{team_id}/games"
+    try:
+        payload = json.loads(fetch_bytes(url, timeout=20).decode("utf-8"))
+    except Exception as exc:
+        code = getattr(exc, "code", None)
+        detail = f" HTTP {code}" if code else ""
+        print(
+            f"{team}: public games unavailable ({type(exc).__name__}{detail}); leaving scores unchanged.",
+            file=sys.stderr,
+        )
+        return None
+    if isinstance(payload, list):
+        return [game for game in payload if isinstance(game, dict)]
+    if isinstance(payload, dict):
+        for key in ("games", "data", "items"):
+            if isinstance(payload.get(key), list):
+                return [game for game in payload[key] if isinstance(game, dict)]
+    return []
+
+
+def match_public_game(event: dict, games: list) -> dict | None:
+    start = parse_instant(event.get("start") or "")
+    opponent = opponent_name(event.get("title") or "")
+    ranked = []
+    for game in games:
+        game_start = parse_instant(game.get("start_ts") or "")
+        delta = None
+        time_ok = False
+        if start and game_start:
+            delta = abs((start - game_start).total_seconds())
+            time_ok = delta <= 30 * 60
+        opponent_team = game.get("opponent_team") if isinstance(game.get("opponent_team"), dict) else {}
+        name_ok = names_match(opponent, opponent_team.get("name") or "")
+        if not time_ok and not name_ok:
+            continue
+        closeness = -(delta if delta is not None else 10**12)
+        ranked.append(((2 if time_ok and name_ok else 1 if time_ok else 0, closeness), game))
+    if not ranked:
+        return None
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    return ranked[0][1]
+
+
+def extract_scores(game: dict) -> tuple:
+    score = game.get("score") if isinstance(game.get("score"), dict) else {}
+    opponent_blob = score.get("opponent_team")
+    opponent_from_score = opponent_blob.get("score") if isinstance(opponent_blob, dict) else opponent_blob
+    team_score = first_int(score.get("team"), score.get("us"), score.get("our_score"), game.get("team_score"))
+    opponent_score = first_int(
+        opponent_from_score,
+        score.get("opponent"),
+        score.get("opponent_score"),
+        game.get("opponent_score"),
+    )
+    home_score = first_int(game.get("home_score"), score.get("home"), score.get("home_score"))
+    away_score = first_int(game.get("away_score"), score.get("away"), score.get("away_score"))
+    if team_score is None and home_score is not None and away_score is not None:
+        side = str(game.get("home_away") or "").lower()
+        if side == "home":
+            team_score, opponent_score = home_score, away_score
+        elif side == "away":
+            team_score, opponent_score = away_score, home_score
+    return team_score, opponent_score
+
+
+def normalize_result(game: dict, team_score, opponent_score) -> tuple:
+    raw_status = game.get("status") or game.get("game_status") or ""
+    if isinstance(raw_status, dict):
+        raw_status = raw_status.get("value") or raw_status.get("name") or ""
+    text = str(raw_status).strip().lower().replace("-", "_").replace(" ", "_")
+    if text in {"in_progress", "live", "playing", "ongoing"}:
+        status = "in_progress"
+    elif text in {"final", "completed", "complete", "closed", "ended"} or (
+        team_score is not None and opponent_score is not None
+    ):
+        status = "final"
+    else:
+        status = "scheduled"
+    aliases = {
+        "w": "W",
+        "win": "W",
+        "won": "W",
+        "l": "L",
+        "loss": "L",
+        "lost": "L",
+        "t": "T",
+        "tie": "T",
+        "tied": "T",
+        "draw": "T",
+    }
+    raw_result = game.get("result")
+    if isinstance(raw_result, dict):
+        raw_result = raw_result.get("value") or raw_result.get("name")
+    result = aliases.get(str(raw_result).strip().lower()) if raw_result else None
+    if result is None and status == "final" and team_score is not None and opponent_score is not None:
+        if team_score > opponent_score:
+            result = "W"
+        elif team_score < opponent_score:
+            result = "L"
+        else:
+            result = "T"
+    if status != "final":
+        result = None
+    return status, result
+
+
+def apply_public_game(event: dict, public_games: list | None) -> dict:
+    event = dict(event)
+    if event.get("kind") != "game":
+        return event
+    if public_games is None:
+        event.setdefault("status", "scheduled")
+        event.setdefault("result", None)
+        event.setdefault("team_score", None)
+        event.setdefault("opponent_score", None)
+        event.setdefault("gc_game_id", None)
+        return event
+    match = match_public_game(event, public_games)
+    if not match:
+        event["status"] = "scheduled"
+        event["result"] = None
+        event["team_score"] = None
+        event["opponent_score"] = None
+        event["gc_game_id"] = None
+        return event
+    team_score, opponent_score = extract_scores(match)
+    status, result = normalize_result(match, team_score, opponent_score)
+    event["status"] = status
+    event["result"] = result
+    event["team_score"] = team_score
+    event["opponent_score"] = opponent_score
+    event["gc_game_id"] = match.get("id")
+    return event
+
+
 def sort_events(events: list[dict]) -> list[dict]:
     return sorted(events, key=lambda event: (event.get("start") or "", event.get("title") or "", event.get("team") or ""))
 
@@ -416,13 +605,14 @@ def main() -> int:
         if not raw_url.strip():
             print(f"{team}: {SECRET_ENV[team]} is not set; keeping previous events.")
             events_by_team[team] = existing_events(existing, team)
-            continue
-        if not feed_url:
+        elif not feed_url:
             print(f"{team}: {SECRET_ENV[team]} is not an https or webcal URL; keeping previous events.", file=sys.stderr)
             events_by_team[team] = existing_events(existing, team)
-            continue
-        fresh_events = fetch_team_events(team, feed_url)
-        events_by_team[team] = fresh_events if fresh_events is not None else existing_events(existing, team)
+        else:
+            fresh_events = fetch_team_events(team, feed_url)
+            events_by_team[team] = fresh_events if fresh_events is not None else existing_events(existing, team)
+        public_games = fetch_public_games(team)
+        events_by_team[team] = [apply_public_game(event, public_games) for event in events_by_team[team]]
 
     updated = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     document = build_document(existing, records, events_by_team, updated)

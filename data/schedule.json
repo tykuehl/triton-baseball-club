@@ -1,6 +1,6 @@
 {
   "timezone": "America/Los_Angeles",
-  "updated": "2026-12-11T22:00:00Z",
+  "updated": "2026-12-11T22:24:13Z",
   "teams": {
     "10U": {
       "name": "10U Tritons",
@@ -51,7 +51,12 @@
       "end": "2027-01-29T10:15:00-08:00",
       "location": "",
       "field": "",
-      "detail": ""
+      "detail": "",
+      "status": "scheduled",
+      "result": null,
+      "team_score": null,
+      "opponent_score": null,
+      "gc_game_id": "bf1439b4-2e46-4c7e-8fd2-11d0807cff2b"
     },
     {
       "team": "12U",
@@ -62,7 +67,12 @@
       "end": "2027-01-29T12:55:00-08:00",
       "location": "",
       "field": "",
-      "detail": ""
+      "detail": "",
+      "status": "scheduled",
+      "result": null,
+      "team_score": null,
+      "opponent_score": null,
+      "gc_game_id": "42e97559-7d6e-4761-bdcc-41902831c922"
     },
     {
       "team": "10U",
@@ -73,7 +83,12 @@
       "end": "2027-01-29T15:40:00-08:00",
       "location": "701 Allen Ave, Centralia WA",
       "field": "Field #1",
-      "detail": ""
+      "detail": "",
+      "status": "scheduled",
+      "result": null,
+      "team_score": null,
+      "opponent_score": null,
+      "gc_game_id": "c9ccb97e-769f-4be8-ad5a-e99039fc6855"
     },
     {
       "team": "10U",
@@ -84,7 +99,12 @@
       "end": "2027-01-29T17:00:00-08:00",
       "location": "701 Allen Ave, Centralia WA",
       "field": "Field #1",
-      "detail": ""
+      "detail": "",
+      "status": "scheduled",
+      "result": null,
+      "team_score": null,
+      "opponent_score": null,
+      "gc_game_id": "3ae35234-523c-4f75-9d4f-9b14fcd5ee57"
     },
     {
       "team": "10U",
@@ -106,7 +126,12 @@
       "end": "2027-02-19T18:20:00-08:00",
       "location": "701 Allen Ave, Centralia WA",
       "field": "Field #1",
-      "detail": ""
+      "detail": "",
+      "status": "scheduled",
+      "result": null,
+      "team_score": null,
+      "opponent_score": null,
+      "gc_game_id": "3eb355d5-1182-420c-b32a-d5e2c9a6f5fd"
     },
     {
       "team": "10U",
@@ -117,7 +142,12 @@
       "end": "2027-02-19T19:40:00-08:00",
       "location": "701 Allen Ave, Centralia WA",
       "field": "Field #1",
-      "detail": ""
+      "detail": "",
+      "status": "scheduled",
+      "result": null,
+      "team_score": null,
+      "opponent_score": null,
+      "gc_game_id": "f1287c8b-b794-4e5e-8c31-2da99a933158"
     }
   ]
 }
