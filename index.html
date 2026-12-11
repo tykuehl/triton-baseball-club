@@ -32,7 +32,6 @@
     "alternateName": "Tritons",
     "sport": "Baseball",
     "url": "https://tykuehl.github.io/triton-baseball-club/",
-    "email": "tykuehl@gmail.com",
     "logo": "https://tykuehl.github.io/triton-baseball-club/assets/triton-badge.png",
     "areaServed": ["Tumwater, WA", "Thurston County, WA"]
   }
@@ -380,18 +379,13 @@
 
     <section class="band band-navy" id="contact">
       <div class="wrap contact-layout">
-        <div class="card">
+        <div class="card" id="contact-card">
           <img class="card-mark" src="assets/triton-badge.png" alt="" width="102" height="102">
           <p class="kicker">Program contact</p>
           <h2 class="section-title">Contact</h2>
-          <p>Email Head Coach &amp; Program Organizer Ty Kuehl.</p>
-          <p><a class="email-display" href="mailto:tykuehl@gmail.com">tykuehl@gmail.com</a></p>
-          <div class="button-row">
-            <a class="btn btn-primary" href="mailto:tykuehl@gmail.com">Email Ty Kuehl</a>
-            <button type="button" class="btn btn-quiet" data-copy-email>Copy email</button>
-          </div>
+          <p>Questions about sponsorships, tryouts, coaching, tournaments, or anything else? Send us a message below.</p>
           <h3 class="form-title">Send a Message</h3>
-          <form class="message-form" action="https://formsubmit.co/tykuehl@gmail.com" method="POST">
+          <form class="message-form" id="contact-form" action="https://formsubmit.co/tykuehl@gmail.com" method="POST">
             <input type="hidden" name="_subject" value="New message from Tritons Baseball Club website">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_captcha" value="true">
@@ -414,16 +408,17 @@
                 <option>Tournaments &amp; Scrimmages</option>
                 <option>Certificate of Insurance (COI) Request</option>
                 <option>Team Gear &amp; Apparel</option>
-                <option>General Question / Other</option>
+                <option>Other</option>
               </select>
             </div>
             <div class="field">
               <label for="contact-team">Team <span class="optional">(optional)</span></label>
               <select id="contact-team" name="team">
-                <option>General / All Teams</option>
-                <option>10U Tritons</option>
-                <option>11U Tritons</option>
-                <option>12U Tritons</option>
+                <option value="">None / Not team-specific (Optional)</option>
+                <option value="10U">10U</option>
+                <option value="11U">11U</option>
+                <option value="12U">12U</option>
+                <option value="Tritons Baseball Club (All Teams)">Tritons Baseball Club (All Teams)</option>
               </select>
             </div>
             <div class="field">
@@ -434,28 +429,25 @@
           </form>
         </div>
         <div class="card coi-card">
-          <p class="kicker">2026–2027 Season</p>
+          <p class="kicker">Insurance</p>
           <h2 class="section-title">Tournament Directors</h2>
-          <p class="section-intro">Tritons Baseball Club is insured for the 2026–2027 season (Dec 11, 2026 – Dec 11, 2027) under American Specialty / Perfect Game.</p>
+          <p class="section-intro">Tritons Baseball Club carries active team insurance covering all Tritons teams (10U, 11U, and 12U).</p>
           <dl class="facts">
-            <div>
-              <dt>Season</dt>
-              <dd>Dec 11, 2026 – Dec 11, 2027</dd>
-            </div>
             <div>
               <dt>Insured under</dt>
               <dd>American Specialty / Perfect Game</dd>
             </div>
             <div>
-              <dt>Policy</dt>
-              <dd>3-team league policy covering 10U, 11U, and 12U</dd>
+              <dt>Teams</dt>
+              <dd>10U, 11U, and 12U</dd>
             </div>
             <div class="facts-wide">
               <dt>Coverage</dt>
-              <dd>$1M/$5M General Liability + Blanket Accident Medical</dd>
+              <dd>General Liability + Blanket Accident Medical</dd>
             </div>
           </dl>
-          <p>Tournament directors who need our Certificate of Insurance (COI) or a custom venue COI can email Ty Kuehl at <a href="mailto:tykuehl@gmail.com">tykuehl@gmail.com</a>.</p>
+          <p>Tournament directors who need our Certificate of Insurance (COI) or a custom venue COI can request one using the contact form.</p>
+          <p class="coi-action"><a class="btn btn-primary" href="#contact-form" id="request-coi">Request Certificate of Insurance (COI)</a></p>
         </div>
       </div>
     </section>
@@ -467,8 +459,6 @@
         <p class="footer-name">Tritons Baseball Club</p>
         <p>Tumwater, WA</p>
         <p>Spring 2027</p>
-        <p>Ty Kuehl, Head Coach &amp; Program Organizer</p>
-        <p><a href="mailto:tykuehl@gmail.com">tykuehl@gmail.com</a></p>
       </div>
       <nav class="footer-nav" aria-label="Footer">
         <a href="#top">Home</a>

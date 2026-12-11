@@ -8,8 +8,6 @@
  */
 const TEAM_STORE_URL = "";
 
-const CLUB_EMAIL = "tykuehl@gmail.com";
-
 function ready(fn) {
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", fn);
@@ -108,22 +106,30 @@ function initStore() {
   });
 }
 
-function initCopy() {
-  document.querySelectorAll("[data-copy-email]").forEach((button) => {
-    const original = button.textContent;
-    button.addEventListener("click", async () => {
-      try {
-        if (!navigator.clipboard) throw new Error("clipboard");
-        await navigator.clipboard.writeText(CLUB_EMAIL);
-        button.textContent = "Copied";
-      } catch (error) {
-        button.textContent = CLUB_EMAIL;
-      }
-      window.setTimeout(() => {
-        button.textContent = original;
-      }, 2000);
+function initCoiRequest() {
+  const link = document.querySelector("#request-coi");
+  const topic = document.querySelector("#contact-topic");
+  const form = document.querySelector("#contact-form");
+  if (!topic || !form) return;
+  const coiTopic = "Certificate of Insurance (COI) Request";
+
+  function selectCoi() {
+    topic.value = coiTopic;
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+    topic.focus({ preventScroll: true });
+  }
+
+  if (link) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      selectCoi();
     });
-  });
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (window.location.hash === "#coi" || params.get("topic") === "coi") {
+    selectCoi();
+  }
 }
 
 function initPrint() {
@@ -675,7 +681,7 @@ function initRecords(schedulePromise) {
 ready(() => {
   initNav();
   initStore();
-  initCopy();
+  initCoiRequest();
   initPrint();
   initLightbox();
   const schedulePromise = loadScheduleJson();

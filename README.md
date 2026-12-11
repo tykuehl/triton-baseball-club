@@ -49,11 +49,11 @@ After this branch is on `main`:
 
 3. Open **Actions → Sync GameChanger schedule → Run workflow**.
 
-The workflow reads those secrets, updates `data/schedule.json`, and commits only when the file changed. The same run also refreshes each team’s Spring 2027 win-loss-tie record from GameChanger’s public team page. No secret is needed for the records. Rosters are not imported.
+The workflow reads those secrets, updates `data/schedule.json`, and commits only when the file changed. The same run also refreshes each team’s Spring 2027 win-loss-tie record from GameChanger’s public team page, and matches public game results onto scheduled games. No secret is needed for records or scores. Rosters are not imported. The combined record is on `records.html`.
 
 ## Contact form
 
-The contact form posts to [FormSubmit](https://formsubmit.co) at `tykuehl@gmail.com`. The first time a test message is submitted on the live site, FormSubmit emails `tykuehl@gmail.com` a one-click activation link. Open that link to turn on delivery.
+The contact form posts to [FormSubmit](https://formsubmit.co). The address is only in the form `action`, not shown on the page. The first time a test message is submitted on the live site, FormSubmit emails that inbox a one-click activation link. Open that link to turn on delivery. After activation, FormSubmit provides a random hash token. You can replace the email in the form `action` with `https://formsubmit.co/` followed by that token.
 
 ## Turn on the team store
 
@@ -71,7 +71,7 @@ Spring 2027 rosters live in `index.html` under Teams. Each row is a jersey numbe
 
 Do not add ages, uniform sizes, pick-up notes, home addresses, or personal phone numbers. Bennett Vogt is listed on 11U only.
 
-The program contact published for Certificate of Insurance requests is Ty Kuehl, `tykuehl@gmail.com`.
+Certificate of Insurance requests go through the contact form. Choose the Certificate of Insurance topic, or use the button on the Tournament Directors card.
 
 ## Fonts
 
