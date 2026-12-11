@@ -1,6 +1,6 @@
 # Triton Baseball Club
 
-Static site for Triton Baseball Club (Tumwater & Olympia, WA), built for GitHub Pages at [https://tykuehl.github.io/triton-baseball-club/](https://tykuehl.github.io/triton-baseball-club/).
+Static site for Triton Baseball Club in Tumwater, WA, built for GitHub Pages at [https://tykuehl.github.io/triton-baseball-club/](https://tykuehl.github.io/triton-baseball-club/).
 
 There is no build step. `index.html`, `styles.css`, `script.js`, and `assets/` are served as-is. Paths are relative so the site works from the project subpath.
 

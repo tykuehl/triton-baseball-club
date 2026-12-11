@@ -218,17 +218,9 @@ function initSchedule() {
       list.append(note(EMPTY_SCHEDULE, "schedule-empty"));
       return;
     }
-    let lastDay = "";
-    events.forEach((event) => {
-      const day = dayKey(event);
-      if (day !== lastDay) {
-        lastDay = day;
-        const heading = document.createElement("h4");
-        heading.className = "schedule-day";
-        heading.textContent = formatDayHeading(day);
-        list.append(heading);
-      }
-      list.append(gameCard(event));
+    groupSchedule(events).forEach((block) => {
+      if (block.type === "tournament") list.append(tournamentCard(block.tournament, block.games));
+      else list.append(gameCard(block.event));
     });
   }
 
@@ -335,34 +327,131 @@ function formatRange(start, end) {
   return months[s[1] - 1] + " " + s[2] + ", " + s[0] + " – " + months[e[1] - 1] + " " + e[2] + ", " + e[0];
 }
 
-function gameCard(event) {
+function eventKind(event) {
+  if (event.kind === "tournament" || event.kind === "game" || event.kind === "event") return event.kind;
+  const title = event.title || "";
+  const detail = event.detail || "";
+  const matchup = /(?:^|\s)(?:@|vs\.?|versus)(?:\s|$)/i.test(title);
+  const tournamentWord = /\b(tournaments?|classics?|bash|showcase|invitational|jamboree)\b/i.test(title + " " + detail);
+  const multi = event.start && event.end && String(event.start).slice(0, 10) !== String(event.end).slice(0, 10);
+  if (matchup && !event.allDay) return "game";
+  if (event.allDay || multi || (tournamentWord && !matchup)) return "tournament";
+  if (matchup) return "game";
+  return "event";
+}
+
+function dateOnly(value) {
+  return String(value || "").slice(0, 10);
+}
+
+function groupSchedule(events) {
+  const claimed = new Set();
+  const blocks = [];
+  events.filter((event) => eventKind(event) === "tournament").forEach((tournament) => {
+    const games = events.filter((event) => {
+      if (event === tournament || event.team !== tournament.team || eventKind(event) === "tournament") return false;
+      return dayKey(event) >= dateOnly(tournament.start) && dayKey(event) <= dateOnly(tournament.end || tournament.start);
+    });
+    games.forEach((game) => claimed.add(game));
+    games.sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    blocks.push({ type: "tournament", tournament: tournament, games: games, sort: dateOnly(tournament.start) });
+  });
+  events.forEach((event) => {
+    if (eventKind(event) === "tournament" || claimed.has(event)) return;
+    blocks.push({ type: "item", event: event, sort: event.start });
+  });
+  blocks.sort((a, b) => String(a.sort).localeCompare(String(b.sort)) || String((a.tournament || a.event).title || "").localeCompare(String((b.tournament || b.event).title || "")));
+  return blocks;
+}
+
+function kindPill(text, modifier) {
+  const pill = document.createElement("span");
+  pill.className = "kind-pill " + modifier;
+  pill.textContent = text;
+  return pill;
+}
+
+function teamBadge(team) {
+  const badge = document.createElement("p");
+  badge.className = "team-badge";
+  badge.textContent = team || "";
+  return badge;
+}
+
+function placeLine(event) {
+  return [event.field, event.location].filter(Boolean).join(" · ");
+}
+
+function tournamentCard(event, games) {
   const article = document.createElement("article");
-  article.className = "game";
+  article.className = "tournament-card";
+  const top = document.createElement("div");
+  top.className = "game-top";
+  const multi = dateOnly(event.end) && dateOnly(event.end) !== dateOnly(event.start);
+  top.append(kindPill(multi ? "Multi-day event" : "Tournament", "kind-pill-tournament"), teamBadge(event.team));
+  const dates = document.createElement("p");
+  dates.className = "tournament-dates";
+  dates.textContent = multi ? formatRange(event.start, event.end) : formatDayHeading(dateOnly(event.start));
+  const title = document.createElement("h3");
+  title.textContent = event.title || "";
+  article.append(top, dates, title);
+  if (event.detail) {
+    const detail = document.createElement("p");
+    detail.className = "tournament-detail";
+    detail.textContent = event.detail;
+    article.append(detail);
+  }
+  const place = placeLine(event);
+  if (place) {
+    const line = document.createElement("p");
+    line.className = "tournament-place";
+    line.textContent = place;
+    article.append(line);
+  }
+  if (!games.length) {
+    const tba = document.createElement("p");
+    tba.className = "tournament-tba";
+    tba.textContent = "Game times & matchups TBA";
+    article.append(tba);
+  } else {
+    const nested = document.createElement("div");
+    nested.className = "nested-games";
+    const label = document.createElement("p");
+    label.className = "nested-label";
+    label.textContent = "Scheduled games";
+    nested.append(label);
+    games.forEach((game) => nested.append(gameCard(game)));
+    article.append(nested);
+  }
+  return article;
+}
+
+function gameCard(event) {
+  const kind = eventKind(event);
+  const article = document.createElement("article");
+  article.className = kind === "event" ? "game game-event" : "game";
   const top = document.createElement("div");
   top.className = "game-top";
   const time = document.createElement("p");
   time.className = "game-time";
-  if (event.allDay && event.end && event.end !== event.start) {
-    time.textContent = "All day · " + formatRange(event.start, event.end);
-  } else if (event.allDay) {
-    time.textContent = "All day";
-  } else {
-    time.textContent = clockRange(event.start, event.end);
-  }
-  const badge = document.createElement("p");
-  badge.className = "team-badge";
-  badge.textContent = event.team || "";
-  top.append(time, badge);
+  const when = kind === "game" || !event.allDay
+    ? formatShortDay(dayKey(event)) + " · " + clockRange(event.start, event.end)
+    : (event.end && dateOnly(event.end) !== dateOnly(event.start) ? formatRange(event.start, event.end) : "All day");
+  time.textContent = when;
+  top.append(
+    kindPill(kind === "event" ? "Event" : "Game", kind === "event" ? "kind-pill-event" : "kind-pill-game"),
+    teamBadge(event.team)
+  );
   const title = document.createElement("h3");
   title.textContent = event.title || "";
-  article.append(top, title);
+  article.append(top, time, title);
   if (event.detail) {
     const detail = document.createElement("p");
     detail.className = "game-detail";
     detail.textContent = event.detail;
     article.append(detail);
   }
-  const place = [event.field, event.location].filter(Boolean).join(" · ");
+  const place = placeLine(event);
   if (place) {
     const line = document.createElement("p");
     line.className = "game-place";
@@ -370,6 +459,17 @@ function gameCard(event) {
     article.append(line);
   }
   return article;
+}
+
+function formatShortDay(value) {
+  const parts = value.split("-").map(Number);
+  const noon = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12));
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  }).format(noon);
 }
 
 ready(() => {

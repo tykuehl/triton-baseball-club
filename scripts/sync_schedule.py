@@ -57,6 +57,30 @@ SECRET_ENV = {
 }
 FIELD_RE = re.compile(r"field\s*#\s*(\d+)", re.IGNORECASE)
 FEE_RE = re.compile(r"(\$|\bfee\b|\bcost\b|\bprice\b)", re.IGNORECASE)
+MATCHUP_RE = re.compile(r"(?:^|\s)(?:@|vs\.?|versus)(?:\s|$)", re.IGNORECASE)
+TOURNAMENT_RE = re.compile(
+    r"\b(tournaments?|classics?|bash|showcase|invitational|jamboree)\b",
+    re.IGNORECASE,
+)
+
+
+def classify_kind(title: str, detail: str, all_day: bool, start: str, end: str) -> str:
+    """Label a feed item as a weekend block, a timed game, or another event.
+
+    Coaches often post an all-day tournament before opponents and times exist.
+    A timed title with @ or vs is a game even when it falls on that weekend.
+    """
+    text = f"{title} {detail}"
+    matchup = bool(MATCHUP_RE.search(title or ""))
+    tournament_word = bool(TOURNAMENT_RE.search(text))
+    multi_day = bool(start and end and start[:10] != end[:10])
+    if matchup and not all_day:
+        return "game"
+    if all_day or multi_day or (tournament_word and not matchup):
+        return "tournament"
+    if matchup:
+        return "game"
+    return "event"
 
 
 def load_existing() -> dict:
@@ -313,15 +337,18 @@ def event_from_props(props: dict, team: str) -> dict | None:
     location_text = location[1].strip() if location else ""
     description_text = description[1] if description else ""
     place, field = split_place(location_text, description_text)
+    title_out = re.sub(r"\s+", " ", title).strip()
+    detail_out = clean_detail(description_text)
     return {
         "team": team,
-        "title": re.sub(r"\s+", " ", title).strip(),
+        "title": title_out,
+        "kind": classify_kind(title_out, detail_out, all_day, start_out, end_out),
         "allDay": all_day,
         "start": start_out,
         "end": end_out,
         "location": place,
         "field": field,
-        "detail": clean_detail(description_text),
+        "detail": detail_out,
     }
 
 

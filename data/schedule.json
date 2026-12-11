@@ -34,6 +34,7 @@
     {
       "team": "10U",
       "title": "Top Tier Twin Cities Classic",
+      "kind": "tournament",
       "allDay": true,
       "start": "2027-01-29",
       "end": "2027-01-31",
@@ -44,6 +45,7 @@
     {
       "team": "12U",
       "title": "Tritons 12U @ TW Showmen AA 12U",
+      "kind": "game",
       "allDay": false,
       "start": "2027-01-29T09:00:00-08:00",
       "end": "2027-01-29T10:15:00-08:00",
@@ -54,6 +56,7 @@
     {
       "team": "12U",
       "title": "Tritons 12U @ Olympic Allies 12U",
+      "kind": "game",
       "allDay": false,
       "start": "2027-01-29T11:40:00-08:00",
       "end": "2027-01-29T12:55:00-08:00",
@@ -64,6 +67,7 @@
     {
       "team": "10U",
       "title": "Tritons 10U @ Elevate Kuhn 10U",
+      "kind": "game",
       "allDay": false,
       "start": "2027-01-29T14:20:00-08:00",
       "end": "2027-01-29T15:40:00-08:00",
@@ -74,6 +78,7 @@
     {
       "team": "10U",
       "title": "Tritons 10U @ PDX Bolts 10U",
+      "kind": "game",
       "allDay": false,
       "start": "2027-01-29T15:40:00-08:00",
       "end": "2027-01-29T17:00:00-08:00",
@@ -84,6 +89,7 @@
     {
       "team": "10U",
       "title": "Top Tier Hub City Bash",
+      "kind": "tournament",
       "allDay": true,
       "start": "2027-02-19",
       "end": "2027-02-21",
@@ -94,6 +100,7 @@
     {
       "team": "10U",
       "title": "Tritons 10U @ Elevate Kuhn 10U",
+      "kind": "game",
       "allDay": false,
       "start": "2027-02-19T17:00:00-08:00",
       "end": "2027-02-19T18:20:00-08:00",
@@ -104,6 +111,7 @@
     {
       "team": "10U",
       "title": "Tritons 10U @ TW Showmen AAA 10U",
+      "kind": "game",
       "allDay": false,
       "start": "2027-02-19T18:20:00-08:00",
       "end": "2027-02-19T19:40:00-08:00",
