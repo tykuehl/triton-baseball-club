@@ -1,0 +1,51 @@
+{
+  "season": "Spring 2027",
+  "lastUpdated": null,
+  "source": "GameChanger — Tritons Baseball Club",
+  "leaderEntry": "When a stat has leaders, each item is { \"rank\": 1, \"player\": \"Name\", \"number\": \"10\", \"team\": \"10U\", \"value\": \".450\", \"detail\": \"9-for-20\" }. team is 10U, 11U, or 12U. detail is optional. Leave leaders as an empty array until GameChanger has real results. Do not add sample players.",
+  "categories": [
+    {
+      "id": "batting",
+      "name": "Batting",
+      "qualifyingNote": "Qualifying minimum: 1 plate appearance per game",
+      "shortNote": "Min. 1 PA/game",
+      "stats": [
+        { "id": "avg", "name": "Batting Average", "abbr": "AVG", "leaders": [] },
+        { "id": "qab", "name": "Quality At-Bats", "abbr": "QAB", "leaders": [] },
+        { "id": "rbi", "name": "Runs Batted In", "abbr": "RBI", "leaders": [] },
+        { "id": "h", "name": "Hits", "abbr": "H", "leaders": [] },
+        { "id": "obp", "name": "On-base Percentage", "abbr": "OBP", "leaders": [] },
+        { "id": "slg", "name": "Slugging Percentage", "abbr": "SLG", "leaders": [] },
+        { "id": "ops", "name": "OPS", "abbr": "OPS", "leaders": [] },
+        { "id": "2b", "name": "Doubles", "abbr": "2B", "leaders": [] },
+        { "id": "3b", "name": "Triples", "abbr": "3B", "leaders": [] },
+        { "id": "hr", "name": "Home Runs", "abbr": "HR", "leaders": [] }
+      ]
+    },
+    {
+      "id": "pitching",
+      "name": "Pitching",
+      "qualifyingNote": "Qualifying minimum: 1 inning pitched per game",
+      "shortNote": "Min. 1 IP/game",
+      "stats": [
+        { "id": "era", "name": "Earned Run Average", "abbr": "ERA", "leaders": [] },
+        { "id": "w", "name": "Wins", "abbr": "W", "leaders": [] },
+        { "id": "k", "name": "Strikeouts", "abbr": "K", "leaders": [] },
+        { "id": "bb", "name": "Walks", "abbr": "BB", "leaders": [] },
+        { "id": "h", "name": "Hits Allowed", "abbr": "H", "leaders": [] },
+        { "id": "ip", "name": "Innings Pitched", "abbr": "IP", "leaders": [] },
+        { "id": "baa", "name": "Batting Average Against", "abbr": "BAA", "leaders": [] }
+      ]
+    },
+    {
+      "id": "fielding",
+      "name": "Fielding",
+      "qualifyingNote": "Club-wide defensive leaders",
+      "shortNote": "Club-wide defensive leaders",
+      "stats": [
+        { "id": "fpct", "name": "Fielding Percentage", "abbr": "FPCT", "leaders": [] },
+        { "id": "po", "name": "Putouts", "abbr": "PO", "leaders": [] }
+      ]
+    }
+  ]
+}
