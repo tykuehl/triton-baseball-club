@@ -678,12 +678,166 @@ function initRecords(schedulePromise) {
   });
 }
 
+/* ---------- Trophy Case (data/trophy-case.json) ---------- */
+const TROPHY_TEAMS = ["10U", "11U", "12U"];
+
+function trophyText(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max || 200) : "";
+}
+
+function trophyPhoto(value) {
+  const path = trophyText(value, 300);
+  if (/^https:\/\/[^\s"'<>]+$/i.test(path)) return path;
+  if (/^assets\/[\w./-]+$/.test(path) && !path.includes("..")) return path;
+  return "";
+}
+
+function trophyDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trophyText(value, 10));
+  if (!match) return "";
+  const date = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3], 12));
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+function trophySort(a, b) {
+  return trophyText(b.date, 10).localeCompare(trophyText(a.date, 10));
+}
+
+function trophyPill(team) {
+  const pill = document.createElement("span");
+  pill.className = "team-pill";
+  pill.textContent = team;
+  return pill;
+}
+
+function trophyEl(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
+}
+
+function bannerCard(entry, index, total) {
+  const team = trophyText(entry.team, 3).toUpperCase();
+  const tournament = trophyText(entry.tournament, 120);
+  if (!TROPHY_TEAMS.includes(team) || !tournament) return null;
+  const card = trophyEl("article", "banner-card");
+  const photoWrap = trophyEl("div", "banner-photo");
+  const src = trophyPhoto(entry.photo);
+  if (src) {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = trophyText(entry.photoAlt, 200) || team + " Tritons team photo, " + tournament;
+    img.width = 1200;
+    img.height = 800;
+    img.loading = index === 0 ? "eager" : "lazy";
+    img.decoding = "async";
+    photoWrap.append(img);
+  } else {
+    photoWrap.classList.add("banner-photo-empty");
+    photoWrap.setAttribute("aria-hidden", "true");
+    const mark = document.createElement("img");
+    mark.src = "assets/trident-transparent.png";
+    mark.alt = "";
+    mark.width = 305;
+    mark.height = 640;
+    photoWrap.append(mark);
+  }
+  photoWrap.append(trophyEl("span", "banner-flag", trophyText(entry.result, 40) || "Champions"));
+  const body = trophyEl("div", "banner-body");
+  body.append(trophyEl("p", "banner-num", "Banner #" + (total - index)));
+  body.append(trophyEl("h3", "", tournament));
+  const meta = trophyEl("p", "banner-meta");
+  meta.append(trophyPill(team));
+  const date = trophyDate(entry.date);
+  if (date) meta.append(trophyEl("span", "", date));
+  body.append(meta);
+  const note = trophyText(entry.announcement, 400);
+  if (note) body.append(trophyEl("p", "banner-announce", note));
+  card.append(photoWrap, body);
+  return card;
+}
+
+function honorCard(entry) {
+  const player = trophyText(entry.player, 80);
+  const award = trophyText(entry.award, 80);
+  const team = trophyText(entry.team, 3).toUpperCase();
+  if (!player || !award || !TROPHY_TEAMS.includes(team)) return null;
+  const card = trophyEl("article", "honor-card");
+  const jersey = Number.isInteger(entry.jersey) && entry.jersey >= 0 && entry.jersey <= 99 ? entry.jersey : null;
+  if (jersey !== null) {
+    const badge = trophyEl("span", "jersey-badge", "#" + jersey);
+    badge.setAttribute("aria-hidden", "true");
+    card.append(badge);
+  }
+  const body = trophyEl("div", "honor-body");
+  body.append(trophyEl("p", "honor-award", award));
+  const name = trophyEl("h3", "", player);
+  name.setAttribute("translate", "no");
+  if (jersey !== null) {
+    const sr = trophyEl("span", "sr-only", "Jersey " + jersey + ", ");
+    name.prepend(sr);
+  }
+  body.append(name);
+  const meta = trophyEl("p", "honor-meta");
+  meta.append(trophyPill(team));
+  const tournament = trophyText(entry.tournament, 120);
+  if (tournament) meta.append(trophyEl("span", "", tournament));
+  const date = trophyDate(entry.date);
+  if (date) meta.append(trophyEl("span", "", date));
+  body.append(meta);
+  const src = trophyPhoto(entry.photo);
+  if (src) {
+    const img = trophyEl("img", "honor-photo");
+    img.src = src;
+    img.alt = trophyText(entry.photoAlt, 200) || player + ", " + award;
+    img.loading = "lazy";
+    img.decoding = "async";
+    body.append(img);
+  }
+  card.append(body);
+  return card;
+}
+
+function fillTrophyList(list, emptyId, entries, build) {
+  if (!list) return;
+  const cards = (Array.isArray(entries) ? entries : [])
+    .filter((entry) => entry && typeof entry === "object")
+    .sort(trophySort)
+    .map((entry, index, all) => build(entry, index, all.length))
+    .filter(Boolean);
+  if (!cards.length) return;
+  const empty = document.getElementById(emptyId);
+  if (empty) empty.remove();
+  list.append(...cards);
+}
+
+function initTrophyCase() {
+  const banners = document.querySelector("[data-banner-list]");
+  const honors = document.querySelector("[data-honor-list]");
+  if (!banners && !honors) return;
+  fetch("data/trophy-case.json", { cache: "no-cache" })
+    .then((response) => {
+      if (!response.ok) throw new Error("trophy-case");
+      return response.json();
+    })
+    .then((json) => {
+      if (!json || typeof json !== "object") return;
+      fillTrophyList(banners, "banner-empty", json.banners, (entry, index, total) => bannerCard(entry, index, total));
+      fillTrophyList(honors, "honor-empty", json.honors, (entry) => honorCard(entry));
+    })
+    .catch(() => {
+      /* Leave the Spring 2027 empty states in place. */
+    });
+}
+
 ready(() => {
   initNav();
   initStore();
   initCoiRequest();
   initPrint();
   initLightbox();
+  initTrophyCase();
   const schedulePromise = loadScheduleJson();
   schedulePromise.then((json) => {
     if (json) applyRecords(json.teams);

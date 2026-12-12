@@ -27,12 +27,9 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="index.html">
-        <img src="assets/triton-badge.png" alt="" width="102" height="102">
-        <span>
-          <span class="brand-name">Tritons</span>
-          <span class="brand-sub">Baseball Club</span>
-        </span>
+      <a class="brand" href="index.html" aria-label="Tritons Baseball Club, Tumwater, WA">
+        <img class="brand-wordmark" src="assets/tritons-wordmark.png" alt="" width="900" height="515">
+        <span class="brand-sub" aria-hidden="true"><span>Baseball Club</span><i></i><span>Tumwater, WA</span></span>
       </a>
       <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">
         <span class="sr-only">Menu</span>
@@ -44,6 +41,7 @@
           <li><a href="philosophy.html">Philosophy</a></li>
           <li><a href="index.html#teams">Teams</a></li>
           <li><a href="schedule.html">Schedule</a></li>
+          <li><a href="trophy-case.html">Trophy Case</a></li>
           <li><a href="records.html" aria-current="page">Records</a></li>
           <li><a href="gear.html">Gear</a></li>
           <li><a href="index.html#contact">Contact</a></li>
@@ -107,13 +105,23 @@
         <div id="recent-scores">
           <p class="schedule-empty">No final scores yet — Spring 2027 opens Jan 29</p>
         </div>
+
+        <aside class="trophy-callout" aria-labelledby="trophy-callout-title">
+          <img src="assets/trident-transparent.png" alt="" width="305" height="640" loading="lazy" decoding="async">
+          <div>
+            <h2 id="trophy-callout-title">Trophy Case</h2>
+            <p>Championship banners, Tournament MVPs, and All-Tournament awards.</p>
+            <p class="more-link"><a href="trophy-case.html">See the Trophy Case</a></p>
+          </div>
+        </aside>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-grid">
-      <div>
+      <div class="footer-brand">
+        <img class="footer-wordmark" src="assets/tritons-wordmark.png" alt="" width="900" height="515" loading="lazy" decoding="async">
         <p class="footer-name">Tritons Baseball Club</p>
         <p>Tumwater, WA</p>
         <p>Spring 2027</p>
@@ -123,6 +131,7 @@
         <a href="philosophy.html">Philosophy</a>
         <a href="index.html#teams">Teams</a>
         <a href="schedule.html">Schedule</a>
+        <a href="trophy-case.html">Trophy Case</a>
         <a href="records.html" aria-current="page">Records</a>
         <a href="gear.html">Gear</a>
         <a href="index.html#contact">Contact</a>

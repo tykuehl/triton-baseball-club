@@ -1,0 +1,30 @@
+{
+  "_readme": [
+    "Trophy Case data for trophy-case.html. Add an object to \"banners\" for each tournament championship and to \"honors\" for each individual award, then commit. The page rebuilds itself from this file; no HTML edits needed.",
+    "Dates are YYYY-MM-DD. \"team\" must be 10U, 11U, or 12U. Photos: copy the web-sized image into assets/trophy/ (about 1200px wide JPEG) and use a path like assets/trophy/2027-03-14-10u-champions.jpg. Photo is optional.",
+    "Newest entries show first (sorted by date). Everything in this file is public: no phone numbers, emails, or other private details.",
+    "Keys that start with an underscore (like the two examples below) are ignored by the page."
+  ],
+  "_banner_example": {
+    "team": "10U",
+    "tournament": "Example Tournament Name",
+    "date": "2027-03-14",
+    "result": "Champions",
+    "announcement": "10U Tritons win the Example Tournament! One-sentence win announcement.",
+    "photo": "assets/trophy/example-banner.jpg",
+    "photoAlt": "10U Tritons team photo with the championship trophy."
+  },
+  "_honor_example": {
+    "player": "First Name",
+    "team": "11U",
+    "jersey": 14,
+    "award": "Tournament MVP",
+    "tournament": "Example Tournament Name",
+    "date": "2027-03-14",
+    "photo": "assets/trophy/example-honor.jpg",
+    "photoAlt": "Player holding the Tournament MVP award."
+  },
+  "season": "Spring 2027",
+  "banners": [],
+  "honors": []
+}
