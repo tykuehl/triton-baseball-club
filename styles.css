@@ -1213,33 +1213,82 @@ body.nav-open {
   color: var(--white);
 }
 
-.schedule-toolbar {
+.schedule-filters {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.55rem;
   margin-bottom: 1rem;
 }
 
-.schedule-toolbar .filters {
+.schedule-filters .filters {
   margin-bottom: 0;
 }
 
-.filters.practice-filter {
+.schedule-filters .filters button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.schedule-status-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  align-items: stretch;
+}
+
+.schedule-status-row .status-filters {
+  display: grid;
+  grid-column: 1 / 4;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@supports (grid-template-columns: subgrid) {
+  .schedule-status-row .status-filters {
+    grid-template-columns: subgrid;
+  }
+}
+
+.schedule-status-row .practice-filter {
+  grid-column: 4;
   grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 800px) {
-  .schedule-toolbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: stretch;
+@media (max-width: 540px) {
+  .schedule-filters {
+    gap: 0.45rem;
   }
 
-  .filters.practice-filter {
-    grid-template-columns: auto;
+  .schedule-filters .team-filters {
+    gap: 0.35rem;
   }
 
-  .practice-filter button {
-    padding-inline: 1rem;
-    white-space: nowrap;
+  .schedule-status-row {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.32fr) minmax(0, 1.08fr) minmax(0, 1.82fr);
+    gap: 0.35rem;
+  }
+
+  .schedule-status-row .filters button {
+    padding: 0.4rem 0.4rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+  }
+}
+
+@media (max-width: 359px) {
+  .schedule-filters .team-filters button {
+    padding-inline: 0.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+  }
+
+  .schedule-status-row .filters button {
+    padding-inline: 0.28rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.02em;
   }
 }
 
@@ -1726,10 +1775,6 @@ body.nav-open {
 
 .box-score {
   font-weight: 600;
-}
-
-.status-filters {
-  margin-top: 0.55rem;
 }
 
 .scoreboard {

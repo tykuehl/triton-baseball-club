@@ -20,7 +20,7 @@
   <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261212c">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -88,21 +88,23 @@
           <li><span class="kind-pill kind-pill-game">Game</span> Scheduled game with a Pacific Time and opponent.</li>
           <li><span class="result-pill result-w">Final · W</span> Completed game. Box scores are on GameChanger.</li>
         </ul>
-        <div class="schedule-toolbar">
+        <div class="schedule-filters">
           <div class="filters team-filters" role="tablist" aria-label="Filter schedule by team">
             <button type="button" role="tab" id="filter-all" aria-selected="true" aria-controls="schedule-list" data-team="all">All Teams</button>
             <button type="button" role="tab" id="filter-10u" aria-selected="false" aria-controls="schedule-list" data-team="10U">10U</button>
             <button type="button" role="tab" id="filter-11u" aria-selected="false" aria-controls="schedule-list" data-team="11U">11U</button>
             <button type="button" role="tab" id="filter-12u" aria-selected="false" aria-controls="schedule-list" data-team="12U">12U</button>
           </div>
-          <div class="filters practice-filter">
-            <button type="button" id="filter-practices" aria-pressed="false" aria-controls="schedule-list">Practices Only</button>
+          <div class="schedule-status-row">
+            <div class="filters status-filters" role="tablist" aria-label="Filter schedule by status">
+              <button type="button" role="tab" id="status-all" aria-selected="true" data-status="all">All</button>
+              <button type="button" role="tab" id="status-upcoming" aria-selected="false" data-status="upcoming">Upcoming</button>
+              <button type="button" role="tab" id="status-results" aria-selected="false" data-status="results">Results</button>
+            </div>
+            <div class="filters practice-filter">
+              <button type="button" id="filter-practices" aria-pressed="false" aria-controls="schedule-list">Practices Only</button>
+            </div>
           </div>
-        </div>
-        <div class="filters status-filters" role="tablist" aria-label="Filter schedule by status">
-          <button type="button" role="tab" id="status-all" aria-selected="true" data-status="all">All</button>
-          <button type="button" role="tab" id="status-upcoming" aria-selected="false" data-status="upcoming">Upcoming</button>
-          <button type="button" role="tab" id="status-results" aria-selected="false" data-status="results">Results</button>
         </div>
         <div id="schedule-list" role="tabpanel" aria-labelledby="filter-all" tabindex="0"></div>
         <div class="follow-block">
@@ -153,7 +155,7 @@
       <figcaption></figcaption>
     </figure>
   </dialog>
-  <script src="script.js" defer></script>
+  <script src="script.js?v=20261212c" defer></script>
   <script src="https://widgets.gc.com/static/js/sdk.v1.js"></script>
 </body>
 </html>
