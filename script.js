@@ -980,6 +980,242 @@ function homeUpcomingItem(event) {
   return item;
 }
 
+function leaderboardUpdatedLabel(value) {
+  if (value == null || value === "") return "Pre-Season — Updating Once Games Begin";
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
+  if (!match) return String(value);
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
+function leaderboardTeamClass(team) {
+  const key = String(team || "").toLowerCase();
+  if (key === "10u" || key === "11u" || key === "12u") return "team-pill team-pill-" + key;
+  return "team-pill";
+}
+
+function leaderboardJersey(number) {
+  const text = String(number == null ? "" : number).trim();
+  if (!text) return "";
+  return text.charAt(0) === "#" ? text : "#" + text;
+}
+
+function initLeaderboard() {
+  const grid = document.querySelector("#leaderboard-grid");
+  const tabs = document.querySelector("#leaderboard-tabs");
+  const teams = document.querySelector("#leaderboard-teams");
+  if (!grid || !tabs || !teams) return;
+
+  const updated = document.querySelector("#leaderboard-updated");
+  const note = document.querySelector("#leaderboard-note");
+  const teamOptions = [
+    { id: "all", label: "All Teams" },
+    { id: "10U", label: "10U" },
+    { id: "11U", label: "11U" },
+    { id: "12U", label: "12U" },
+  ];
+  let data = null;
+  let categoryId = "batting";
+  let teamId = "all";
+
+  function category() {
+    const categories = data && Array.isArray(data.categories) ? data.categories : [];
+    return categories.find((item) => item.id === categoryId) || categories[0] || null;
+  }
+
+  function visibleLeaders(stat) {
+    const leaders = stat && Array.isArray(stat.leaders) ? stat.leaders.slice() : [];
+    leaders.sort((a, b) => {
+      const left = Number(a && a.rank);
+      const right = Number(b && b.rank);
+      if (Number.isFinite(left) && Number.isFinite(right)) return left - right;
+      return 0;
+    });
+    if (teamId === "all") return leaders;
+    return leaders.filter((entry) => entry && entry.team === teamId);
+  }
+
+  function emptyState(filtered) {
+    const block = document.createElement("div");
+    block.className = "leader-empty";
+    const title = document.createElement("strong");
+    const copy = document.createElement("p");
+    if (filtered) {
+      title.textContent = "No " + teamId + " leaders yet";
+      copy.textContent = "This stat has club leaders on another team. Switch back to All Teams to see them.";
+    } else {
+      title.textContent = "Waiting for First Pitch";
+      copy.textContent = "Leaders populate after Opening Day";
+    }
+    block.append(title, copy);
+    return block;
+  }
+
+  function leaderRow(entry, index) {
+    const rankValue = Number(entry && entry.rank);
+    const rank = Number.isFinite(rankValue) ? rankValue : index + 1;
+    const row = document.createElement("li");
+    row.className = "leader-row" + (rank === 1 ? " is-first" : "");
+
+    const badge = document.createElement("span");
+    badge.className = "leader-rank";
+    badge.textContent = String(rank);
+
+    const who = document.createElement("div");
+    who.className = "leader-who";
+    const name = document.createElement("span");
+    name.className = "leader-name";
+    name.setAttribute("translate", "no");
+    name.textContent = entry && entry.player ? String(entry.player) : "Player";
+    const meta = document.createElement("span");
+    meta.className = "leader-meta";
+    const jersey = leaderboardJersey(entry && entry.number);
+    if (jersey) {
+      const number = document.createElement("span");
+      number.className = "leader-number";
+      number.textContent = jersey;
+      meta.append(number);
+    }
+    if (entry && entry.team) {
+      const pill = document.createElement("span");
+      pill.className = leaderboardTeamClass(entry.team);
+      pill.textContent = String(entry.team);
+      meta.append(pill);
+    }
+    who.append(name);
+    if (meta.childNodes.length) who.append(meta);
+
+    const stat = document.createElement("span");
+    stat.className = "leader-stat";
+    const value = document.createElement("span");
+    value.className = "leader-value";
+    value.textContent = entry && entry.value != null && entry.value !== "" ? String(entry.value) : "—";
+    stat.append(value);
+    if (entry && entry.detail) {
+      const detail = document.createElement("span");
+      detail.className = "leader-detail";
+      detail.textContent = String(entry.detail);
+      stat.append(detail);
+    }
+
+    row.append(badge, who, stat);
+    return row;
+  }
+
+  function renderCards() {
+    const current = category();
+    grid.replaceChildren();
+    if (!current || !Array.isArray(current.stats)) {
+      const error = document.createElement("p");
+      error.className = "leaderboard-error";
+      error.textContent = "The leaderboard could not be loaded. Refresh the page to try again.";
+      grid.append(error);
+      if (note) note.textContent = "";
+      return;
+    }
+    if (note) note.textContent = current.shortNote || current.qualifyingNote || "";
+    current.stats.forEach((stat) => {
+      const card = document.createElement("article");
+      card.className = "leader-card";
+      const head = document.createElement("div");
+      head.className = "leader-card-head";
+      const abbr = document.createElement("span");
+      abbr.className = "leader-abbr";
+      abbr.textContent = stat.abbr || "";
+      const title = document.createElement("h3");
+      title.textContent = stat.name || "";
+      head.append(abbr, title);
+      card.append(head);
+
+      const leaders = visibleLeaders(stat);
+      const sourceCount = Array.isArray(stat.leaders) ? stat.leaders.length : 0;
+      if (!leaders.length) {
+        card.append(emptyState(sourceCount > 0));
+      } else {
+        const list = document.createElement("ol");
+        list.className = "leader-list";
+        leaders.forEach((entry, index) => list.append(leaderRow(entry, index)));
+        card.append(list);
+      }
+      grid.append(card);
+    });
+  }
+
+  function renderTabs() {
+    tabs.replaceChildren();
+    const categories = data.categories;
+    categories.forEach((item, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "tab");
+      button.id = "leaderboard-tab-" + item.id;
+      button.setAttribute("aria-controls", "leaderboard-grid");
+      button.setAttribute("aria-selected", item.id === categoryId ? "true" : "false");
+      button.dataset.category = item.id;
+      button.append(document.createTextNode(item.name || "Category"));
+      const count = document.createElement("span");
+      count.className = "leaderboard-count";
+      const total = Array.isArray(item.stats) ? item.stats.length : 0;
+      count.textContent = String(total);
+      button.append(count);
+      button.addEventListener("click", () => {
+        categoryId = item.id;
+        tabs.querySelectorAll("button").forEach((el) => {
+          el.setAttribute("aria-selected", el === button ? "true" : "false");
+        });
+        renderCards();
+      });
+      if (index === 0 && !categories.some((entry) => entry.id === categoryId)) categoryId = item.id;
+      tabs.append(button);
+    });
+  }
+
+  function renderTeams() {
+    teams.replaceChildren();
+    teamOptions.forEach((option) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("aria-pressed", option.id === teamId ? "true" : "false");
+      button.dataset.team = option.id;
+      button.textContent = option.label;
+      button.addEventListener("click", () => {
+        teamId = option.id;
+        teams.querySelectorAll("button").forEach((el) => {
+          el.setAttribute("aria-pressed", el === button ? "true" : "false");
+        });
+        renderCards();
+      });
+      teams.append(button);
+    });
+  }
+
+  fetch("data/leaderboard.json", { cache: "no-cache" })
+    .then((response) => {
+      if (!response.ok) throw new Error("leaderboard");
+      return response.json();
+    })
+    .then((json) => {
+      data = json;
+      if (!data || !Array.isArray(data.categories) || !data.categories.length) throw new Error("leaderboard");
+      if (updated) updated.textContent = leaderboardUpdatedLabel(data.lastUpdated);
+      if (!data.categories.some((item) => item.id === categoryId)) categoryId = data.categories[0].id;
+      renderTabs();
+      renderTeams();
+      renderCards();
+    })
+    .catch(() => {
+      grid.replaceChildren();
+      const error = document.createElement("p");
+      error.className = "leaderboard-error";
+      error.textContent = "The leaderboard could not be loaded. Refresh the page to try again.";
+      grid.append(error);
+    });
+}
+
 function initHomeUpcoming(schedulePromise) {
   const list = document.querySelector("#home-upcoming-schedule");
   if (!list || !schedulePromise) return;
@@ -1009,4 +1245,5 @@ ready(() => {
   initSchedule(schedulePromise);
   initRecords(schedulePromise);
   initHomeUpcoming(schedulePromise);
+  initLeaderboard();
 });

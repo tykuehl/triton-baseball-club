@@ -58,6 +58,7 @@
           <li><a href="schedule.html">Schedule</a></li>
           <li><a href="trophy-case.html">Trophy Case</a></li>
           <li><a href="records.html">Records</a></li>
+          <li><a href="leaderboard.html">Leaderboard</a></li>
           <li><a href="gear.html">Gear</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -164,10 +165,6 @@
               <div class="team-info">
                 <dl class="coach-list">
                   <div>
-                    <dt>Head Coach</dt>
-                    <dd translate="no">Ty Kuehl</dd>
-                  </div>
-                  <div>
                     <dt>Assistant Coaches</dt>
                     <dd translate="no">Devin Boyd, Ron Hansen, Bob Kuehl</dd>
                   </div>
@@ -212,10 +209,6 @@
               <div class="team-info">
                 <dl class="coach-list">
                   <div>
-                    <dt>Head Coach</dt>
-                    <dd translate="no">Rob Gottbreht</dd>
-                  </div>
-                  <div>
                     <dt>Assistant Coaches</dt>
                     <dd translate="no">Keaton Sparhawk, Scot Anderson, Jerad Maretich, Pat Kot</dd>
                   </div>
@@ -259,10 +252,6 @@
               <div class="team-info">
                 <dl class="coach-list">
                   <div>
-                    <dt>Head Coach</dt>
-                    <dd translate="no">Casey Taylor</dd>
-                  </div>
-                  <div>
                     <dt>Assistant Coaches</dt>
                     <dd translate="no">Shane McDonnell, Stephen Vogt, Alex Jones</dd>
                   </div>
@@ -298,9 +287,19 @@
         <p class="kicker">Spring 2027 · Next Up</p>
         <h2 class="section-title">Schedule</h2>
         <p class="sync-note">Synced automatically from GameChanger across 10U, 11U, and 12U.</p>
-        <ul class="upcoming-list" id="home-upcoming-schedule" aria-live="polite">
-          <li class="upcoming-empty">Loading upcoming schedule…</li>
-        </ul>
+        <div class="schedule-pair">
+          <ul class="upcoming-list" id="home-upcoming-schedule" aria-live="polite">
+            <li class="upcoming-empty">Loading upcoming schedule…</li>
+          </ul>
+          <section class="scoreboard-card" aria-labelledby="scoreboard-title">
+            <div class="scoreboard-card-head">
+              <p class="scoreboard-kicker" id="scoreboard-title">Live Scoreboard</p>
+              <p class="scoreboard-source">GameChanger</p>
+            </div>
+            <!-- Div where the widget embeds -->
+            <div id="gc-scoreboard-widget-rj9c" class="scoreboard-widget"></div>
+          </section>
+        </div>
         <p class="more-link"><a href="schedule.html">Full schedule, tournaments, and results</a></p>
       </div>
     </section>
@@ -361,13 +360,53 @@
             <figcaption>Embroidered trident hat</figcaption>
           </figure>
         </div>
-        <ul class="chip-list">
-          <li>Sweatshirts &amp; Hoodies <span class="tag">Coming soon</span></li>
-          <li>Embroidered Trident Hats <span class="tag">Coming soon</span></li>
-          <li>Dry-Fit &amp; Cotton T-Shirts <span class="tag">Coming soon</span></li>
-          <li>Sideline Gear <span class="tag">Coming soon</span></li>
+        <ul class="store-preview">
+          <li>
+            <a href="gear.html#store-tees">
+              <span class="store-preview-photo">
+                <img src="assets/store/23-neon-green-wordmark-tee.jpg" width="800" height="800" alt="" loading="lazy" decoding="async">
+              </span>
+              <span class="store-preview-copy">
+                <span class="store-preview-tag">T-Shirts</span>
+                <span class="store-preview-name">Neon Green Wordmark Tee</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="gear.html#store-hats">
+              <span class="store-preview-photo">
+                <img src="assets/store/13-alt-hat-green-front-navy.jpg" width="800" height="800" alt="" loading="lazy" decoding="async">
+              </span>
+              <span class="store-preview-copy">
+                <span class="store-preview-tag">Hats</span>
+                <span class="store-preview-name">Neon Green Front / Navy Cap</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="gear.html#store-hoodies">
+              <span class="store-preview-photo">
+                <img src="assets/store/03-navy-pullover-hoodie.jpg" width="800" height="800" alt="" loading="lazy" decoding="async">
+              </span>
+              <span class="store-preview-copy">
+                <span class="store-preview-tag">Hoodies</span>
+                <span class="store-preview-name">Navy Pullover Hoodie</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="gear.html#store-tees">
+              <span class="store-preview-photo">
+                <img src="assets/store/19-navy-trident-number-tee.jpg" width="800" height="800" alt="" loading="lazy" decoding="async">
+              </span>
+              <span class="store-preview-copy">
+                <span class="store-preview-tag">T-Shirts</span>
+                <span class="store-preview-name">Navy Trident &amp; Player Number Tee</span>
+              </span>
+            </a>
+          </li>
         </ul>
-        <p class="more-link"><a href="gear.html">Full uniform and gear preview</a></p>
+        <p class="store-preview-cta"><a class="btn btn-primary" href="gear.html">Browse all 25 team store items</a></p>
       </div>
     </section>
 
@@ -462,6 +501,7 @@
         <a href="schedule.html">Schedule</a>
         <a href="trophy-case.html">Trophy Case</a>
         <a href="records.html">Records</a>
+        <a href="leaderboard.html">Leaderboard</a>
         <a href="gear.html">Gear</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -483,5 +523,16 @@
     </figure>
   </dialog>
   <script src="script.js" defer></script>
+  <!-- Before closing </body> tag -->
+  <script src="https://widgets.gc.com/static/js/sdk.v1.js"></script>
+  <script>
+    if (window.GC && window.GC.scoreboard) {
+      window.GC.scoreboard.init({
+        target: "#gc-scoreboard-widget-rj9c",
+        widgetId: "f0b3d60c-414b-4167-8b49-7595a4b7e0ee",
+        maxVerticalGamesVisible: 4,
+      });
+    }
+  </script>
 </body>
 </html>
