@@ -295,9 +295,21 @@
             <div class="scoreboard-card-head">
               <p class="scoreboard-kicker" id="scoreboard-title">Live Scoreboard</p>
               <p class="scoreboard-source">GameChanger</p>
+              <div class="scoreboard-tabs" role="tablist" aria-label="Live scoreboard team">
+                <button type="button" class="scoreboard-tab" role="tab" id="scoreboard-tab-10u" aria-selected="true" aria-controls="scoreboard-panel-10u" data-scoreboard="10U">10U</button>
+                <button type="button" class="scoreboard-tab" role="tab" id="scoreboard-tab-12u" aria-selected="false" aria-controls="scoreboard-panel-12u" data-scoreboard="12U" tabindex="-1">12U</button>
+                <button type="button" class="scoreboard-tab" role="tab" id="scoreboard-tab-11u" aria-selected="false" aria-controls="scoreboard-panel-11u" data-scoreboard="11U" tabindex="-1">11U</button>
+              </div>
             </div>
-            <!-- Div where the widget embeds -->
-            <div id="gc-scoreboard-widget-rj9c" class="scoreboard-widget"></div>
+            <div id="scoreboard-panel-10u" class="scoreboard-panel" role="tabpanel" aria-labelledby="scoreboard-tab-10u">
+              <div id="gc-schedule-widget-x545" class="scoreboard-widget"></div>
+            </div>
+            <div id="scoreboard-panel-12u" class="scoreboard-panel" role="tabpanel" aria-labelledby="scoreboard-tab-12u" hidden>
+              <div id="gc-schedule-widget-9ay6" class="scoreboard-widget"></div>
+            </div>
+            <div id="scoreboard-panel-11u" class="scoreboard-panel" role="tabpanel" aria-labelledby="scoreboard-tab-11u" hidden>
+              <p class="scoreboard-soon">11U Live Scoreboard coming soon once linked in GameChanger.</p>
+            </div>
           </section>
         </div>
         <p class="more-link"><a href="schedule.html">Full schedule, tournaments, and results</a></p>
@@ -523,16 +535,6 @@
     </figure>
   </dialog>
   <script src="script.js" defer></script>
-  <!-- Before closing </body> tag -->
   <script src="https://widgets.gc.com/static/js/sdk.v1.js"></script>
-  <script>
-    if (window.GC && window.GC.scoreboard) {
-      window.GC.scoreboard.init({
-        target: "#gc-scoreboard-widget-rj9c",
-        widgetId: "f0b3d60c-414b-4167-8b49-7595a4b7e0ee",
-        maxVerticalGamesVisible: 4,
-      });
-    }
-  </script>
 </body>
 </html>

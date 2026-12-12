@@ -1231,6 +1231,86 @@ function initHomeUpcoming(schedulePromise) {
   });
 }
 
+const LIVE_SCOREBOARDS = {
+  "10U": {
+    target: "#gc-schedule-widget-x545",
+    widgetId: "9afa9f3a-b62f-4721-bf8b-bc659715bc29",
+  },
+  "12U": {
+    target: "#gc-schedule-widget-9ay6",
+    widgetId: "1606abab-5d67-4063-b66c-b4dfae10b221",
+  },
+};
+
+function initLiveScoreboards() {
+  const tablist = document.querySelector(".scoreboard-tabs");
+  if (!tablist) return;
+  const tabs = [...tablist.querySelectorAll("[role='tab']")];
+  if (!tabs.length) return;
+
+  const mounted = new Set();
+
+  function mount(team) {
+    const spec = LIVE_SCOREBOARDS[team];
+    if (!spec || mounted.has(team)) return;
+    const host = document.querySelector(spec.target);
+    // GameChanger sizes the iframe at creation time. A panel that is still
+    // hidden measures 0px tall, and the widget keeps that height.
+    if (!host || host.closest("[hidden]")) return;
+    const schedule = window.GC && window.GC.team && window.GC.team.schedule;
+    if (!schedule || typeof schedule.init !== "function") return;
+    mounted.add(team);
+    void host.offsetWidth;
+    schedule.init({
+      target: spec.target,
+      widgetId: spec.widgetId,
+      maxVerticalGamesVisible: 4,
+    });
+    const iframe = host.querySelector("iframe");
+    if (!iframe) return;
+    iframe.addEventListener("load", () => {
+      window.setTimeout(() => {
+        if (host.closest("[hidden]")) return;
+        if (iframe.getBoundingClientRect().height >= 40) return;
+        if (host.dataset.gcRetried === "1") return;
+        host.dataset.gcRetried = "1";
+        mounted.delete(team);
+        mount(team);
+      }, 700);
+    });
+  }
+
+  function select(tab, shouldFocus) {
+    tabs.forEach((item) => {
+      const on = item === tab;
+      item.setAttribute("aria-selected", on ? "true" : "false");
+      item.tabIndex = on ? 0 : -1;
+      const panelId = item.getAttribute("aria-controls");
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (panel) panel.hidden = !on;
+    });
+    if (shouldFocus) tab.focus();
+    mount(tab.getAttribute("data-scoreboard") || "");
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => select(tab, false));
+    tab.addEventListener("keydown", (event) => {
+      let next = -1;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      if (next < 0) return;
+      event.preventDefault();
+      select(tabs[next], true);
+    });
+  });
+
+  const current = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") || tabs[0];
+  select(current, false);
+}
+
 ready(() => {
   initNav();
   initStore();
@@ -1238,6 +1318,7 @@ ready(() => {
   initPrint();
   initLightbox();
   initTrophyCase();
+  initLiveScoreboards();
   const schedulePromise = loadScheduleJson();
   schedulePromise.then((json) => {
     if (json) applyRecords(json.teams);
