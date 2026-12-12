@@ -29,6 +29,7 @@ Open [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
 - `index.html` — home: philosophy preview, Spring 2027 teams, rosters, key dates, gear preview, contact
 - `philosophy.html` — full club philosophy
 - `schedule.html` — tournaments, games, and final scores
+- `trophy-case.html` — championship banners and Tournament MVP / All-Tournament awards, rendered from `data/trophy-case.json`
 - `records.html` — combined Spring 2027 record and team standings
 - `gear.html` — uniform and hat gallery, fan gear, store placeholder
 - `404.html` — missing-page fallback
@@ -77,3 +78,7 @@ Certificate of Insurance requests go through the contact form. Choose the Certif
 ## Fonts
 
 Oswald and Barlow are self-hosted in `assets/fonts/` under the SIL Open Font License. See `assets/fonts/OFL-oswald.txt` and `assets/fonts/OFL-barlow.txt`.
+
+## Add a championship banner or tournament award
+
+Edit `data/trophy-case.json`. The `_readme`, `_banner_example`, and `_honor_example` keys at the top show every field. Add an object to `banners` for a team title or to `honors` for an individual award (Tournament MVP, All-Tournament Team, and so on), save a web-sized photo (about 1200px wide JPEG) in `assets/trophy/`, and commit. The Trophy Case page rebuilds itself from the file.

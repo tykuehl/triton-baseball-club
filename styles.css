@@ -48,10 +48,11 @@
   --green-bright: #599f1e;
   --green-soft: #e7f3d4;
   --lime: #d6ff8a;
+  --green-trim: #2f9a5f;
   --white: #ffffff;
   --slate: #f3f6fa;
   --line: rgba(21, 40, 70, 0.12);
-  --header: calc(4.25rem + env(safe-area-inset-top));
+  --header: calc(4.25rem + 4px + env(safe-area-inset-top));
   --display: "Oswald", "Arial Narrow", "Helvetica Neue Condensed", sans-serif;
   --body: "Barlow", "Segoe UI", "Helvetica Neue", sans-serif;
   --wrap: min(1120px, calc(100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
@@ -194,19 +195,10 @@ p {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--navy);
+  background: linear-gradient(180deg, #0a3760 0%, var(--navy) 100%);
   color: var(--white);
   padding-top: env(safe-area-inset-top);
-}
-
-.site-header::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--green), var(--green-bright));
+  border-bottom: 4px solid var(--green-trim);
 }
 
 .header-inner {
@@ -218,39 +210,44 @@ p {
 }
 
 .brand {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.8rem;
+  height: 4.25rem;
   color: var(--white);
   text-decoration: none;
-  min-height: 44px;
-  padding: 0.35rem 0;
 }
 
-.brand img {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-}
-
-.brand-name {
-  display: block;
-  font-family: var(--display);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 1.25rem;
-  line-height: 1;
+/* The TRITONS wordmark hangs past the green trim, like a chest logo on a jersey. */
+.brand-wordmark {
+  flex: none;
+  width: 124px;
+  height: auto;
+  transform: translateY(14px);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4));
 }
 
 .brand-sub {
-  display: block;
-  margin-top: 0.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
   font-family: var(--display);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lime);
+}
+
+.brand-sub i {
+  display: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green-trim);
 }
 
 .nav-toggle {
@@ -1643,6 +1640,7 @@ body.nav-open {
 }
 
 .filmstrip {
+  position: relative;
   display: flex;
   gap: 0.75rem;
   margin-top: 1.15rem;
@@ -2203,5 +2201,708 @@ body.nav-open {
 
   .jersey {
     border: 1px solid black;
+  }
+}
+
+/* ---------- Tritons brand character: trident, jersey numerals, pennant trim ---------- */
+@font-face {
+  font-family: "Graduate";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/graduate-latin.woff2") format("woff2");
+}
+
+:root {
+  --numerals: "Graduate", "Oswald", "Arial Narrow", sans-serif;
+  --trident: url("assets/trident-transparent.png");
+  --trident-outline: url("assets/trident-outline.png");
+}
+
+@media (min-width: 1180px) {
+  :root {
+    --header: calc(5.25rem + 4px + env(safe-area-inset-top));
+  }
+
+  .header-inner,
+  .brand {
+    min-height: 5.25rem;
+    height: 5.25rem;
+  }
+
+  .brand {
+    gap: 1rem;
+  }
+
+  .brand-wordmark {
+    width: 172px;
+  }
+
+  .brand-sub {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+  }
+
+  .brand-sub i {
+    display: inline-block;
+  }
+
+  .site-nav ul {
+    gap: 1.15rem;
+  }
+
+  .site-nav a {
+    font-size: 0.98rem;
+    letter-spacing: 0.1em;
+  }
+
+  .site-nav a[aria-current="page"] {
+    text-decoration: none;
+    box-shadow: inset 0 -3px 0 var(--lime);
+    padding-bottom: 0.1rem;
+  }
+}
+
+/* Trident + jersey touches */
+.section-title::after {
+  content: "";
+  display: block;
+  height: 26px;
+  margin-top: 0.55rem;
+  background:
+    var(--trident) no-repeat left center / auto 100%,
+    linear-gradient(90deg, var(--green-bright), rgba(89, 159, 30, 0)) no-repeat 30px center / min(260px, 60%) 2px;
+}
+
+.kicker::before {
+  width: 2.6rem;
+  height: 6px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+
+.season-pill {
+  padding-right: 1.15rem;
+  border-radius: 3px 0 0 3px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.55rem) 50%, 100% 100%, 0 100%);
+}
+
+.jersey,
+.jersey-badge,
+.pillar-num {
+  font-family: var(--numerals);
+  font-weight: 400;
+}
+
+.jersey {
+  min-width: 3.6rem;
+  height: 2.3rem;
+  border-radius: 4px 4px 12px 4px;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 -3px 0 var(--green-bright);
+  outline: 1.5px dashed rgba(255, 255, 255, 0.5);
+  outline-offset: -4px;
+}
+
+.pillar-num {
+  font-size: 1.7rem;
+  letter-spacing: 0.06em;
+}
+
+.team-banner {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+}
+
+.pillar,
+.standing,
+.gear-types li,
+.featured-tee,
+.trophy-callout {
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+}
+
+/* Slanted seams between bands */
+.band,
+.page-hero + .band,
+.hero + .band {
+  position: relative;
+}
+
+.band-white + .band::before,
+.band-slate + .band::before,
+.band-navy + .band::before,
+.page-hero + .band::before,
+.hero + .band::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(12px, 2vw, 26px);
+  background: var(--white);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  pointer-events: none;
+}
+
+.band-slate + .band::before {
+  background: var(--slate);
+}
+
+.band-navy + .band::before,
+.page-hero + .band::before,
+.hero + .band::before {
+  background: var(--navy);
+}
+
+/* Trident watermarks */
+.page-hero,
+.site-footer {
+  position: relative;
+  overflow: hidden;
+}
+
+.page-hero > .wrap,
+.site-footer > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.page-hero::after,
+.site-footer::after,
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: var(--trident-outline) no-repeat center / contain;
+  opacity: 0.16;
+}
+
+.page-hero::after {
+  right: max(1rem, calc(50% - 560px));
+  top: 8%;
+  bottom: -14%;
+  width: 150px;
+  transform: rotate(10deg);
+}
+
+.site-footer::after {
+  right: max(0.5rem, calc(50% - 600px));
+  top: -10%;
+  bottom: -35%;
+  width: 190px;
+  transform: rotate(-8deg);
+}
+
+.hero-copy::before {
+  right: 1rem;
+  top: 6%;
+  width: 120px;
+  height: 62%;
+  opacity: 0.13;
+  transform: rotate(8deg);
+}
+
+.footer-brand {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+
+.footer-wordmark {
+  width: 150px;
+  height: auto;
+  margin-bottom: 0.3rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.trophy-teaser .section-title {
+  color: var(--white);
+}
+
+.trophy-teaser .kicker {
+  color: var(--lime);
+}
+
+.trophy-teaser .more-link a {
+  color: var(--white);
+}
+
+.trophy-teaser .section-intro {
+  color: var(--slate);
+}
+
+/* ---------- Trophy Case ---------- */
+.trophy-jump {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+
+.trophy-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 4px 4px 12px 4px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.8);
+  color: var(--white);
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.trophy-jump a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0.1rem 0.7rem;
+  border-radius: 3px 3px 10px 3px;
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--numerals);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+}
+
+.team-pill-ghost {
+  background: transparent;
+  color: var(--navy);
+  box-shadow: inset 0 0 0 1.5px rgba(8, 47, 84, 0.35);
+}
+
+.banner-grid,
+.honor-grid {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 1.4rem;
+}
+
+.banner-card {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--green-bright);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 2px 6px rgba(8, 47, 84, 0.08);
+  clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%);
+}
+
+.banner-photo {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  background: var(--navy);
+}
+
+.banner-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.banner-flag {
+  position: absolute;
+  left: 0;
+  top: 0.9rem;
+  padding: 0.3rem 1.3rem 0.3rem 0.8rem;
+  background: var(--green);
+  color: var(--white);
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.65rem) 50%, 100% 100%, 0 100%);
+}
+
+.banner-body {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+  padding: 1.1rem 1.2rem 1.35rem;
+}
+
+.banner-num {
+  font-family: var(--numerals);
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.banner-card h3,
+.honor-card h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  line-height: 1.05;
+  color: var(--navy);
+}
+
+.banner-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: #3e5168;
+  font-weight: 600;
+}
+
+.banner-announce {
+  color: var(--ink);
+}
+
+.banner-card-empty {
+  border-style: dashed;
+  border-color: rgba(8, 47, 84, 0.28);
+  border-top: 5px solid var(--green-bright);
+  background: var(--slate);
+  box-shadow: none;
+}
+
+.banner-photo-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.4rem;
+  min-height: 190px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.05) 25%, transparent 25% 50%, rgba(255, 255, 255, 0.05) 50% 75%, transparent 75%) 0 0 / 28px 28px,
+    var(--navy);
+}
+
+.banner-photo-empty img {
+  width: auto;
+  height: 118px;
+  opacity: 0.4;
+}
+
+.banner-photo-empty span {
+  color: var(--lime);
+  font-family: var(--display);
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.honor-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.15rem 1.15rem 1.25rem;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--green-bright);
+  border-radius: 12px;
+  background: var(--white);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+}
+
+.jersey-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 4.6rem;
+  height: 3.6rem;
+  padding: 0 0.6rem;
+  border-radius: 5px 5px 16px 5px;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 1.9rem;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 -4px 0 var(--green-bright);
+  outline: 2px dashed rgba(255, 255, 255, 0.5);
+  outline-offset: -5px;
+}
+
+.honor-body {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.honor-award {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  color: var(--green);
+}
+
+.honor-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  color: #3e5168;
+  font-weight: 600;
+}
+
+.honor-photo {
+  width: 100%;
+  margin-top: 0.4rem;
+  border-radius: 8px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.honor-card-empty {
+  border-style: dashed;
+  border-color: rgba(8, 47, 84, 0.28);
+  border-top: 5px solid var(--green-bright);
+  background: var(--white);
+}
+
+.honor-card-empty .jersey-badge {
+  background: transparent;
+  color: rgba(8, 47, 84, 0.35);
+  box-shadow: none;
+  outline-color: rgba(8, 47, 84, 0.3);
+}
+
+.honor-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+.honor-types li {
+  padding: 0.25rem 0.7rem;
+  border-radius: 3px 3px 10px 3px;
+  background: var(--green-soft);
+  color: var(--green-deep);
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.82rem;
+}
+
+.trophy-teaser-inner {
+  display: grid;
+  gap: 1.4rem;
+  align-items: center;
+}
+
+.teaser-wordmark {
+  width: min(250px, 62%);
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+.trophy-callout {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 2.4rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--green-bright);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.trophy-callout img {
+  width: auto;
+  height: 84px;
+  flex: none;
+}
+
+.trophy-callout h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 1.5rem;
+  color: var(--navy);
+}
+
+/* ---------- Featured tee (gear) ---------- */
+.featured-tee {
+  display: grid;
+  gap: 1.2rem;
+  margin-top: 1.4rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--green-bright);
+  border-radius: 12px;
+  background: var(--slate);
+}
+
+.featured-tee-media button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.featured-tee-media img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.featured-tee-body {
+  display: grid;
+  gap: 0.7rem;
+  align-content: center;
+}
+
+.featured-flag {
+  justify-self: start;
+  padding: 0.25rem 1.2rem 0.25rem 0.8rem;
+  background: var(--navy);
+  color: var(--lime);
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.6rem) 50%, 100% 100%, 0 100%);
+}
+
+.featured-tee h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  line-height: 1.05;
+  color: var(--navy);
+}
+
+.tee-points {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.tee-points li {
+  position: relative;
+  padding-left: 1.3rem;
+  font-weight: 600;
+}
+
+.tee-points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 0.72rem;
+  height: 0.72rem;
+  background: var(--green-bright);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.tee-note {
+  color: #3e5168;
+  font-size: 0.95rem;
+}
+
+.gear-types .tag {
+  color: var(--white);
+}
+
+.featured-tee-body .tag {
+  justify-self: start;
+}
+
+@media (min-width: 720px) {
+  .banner-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .banner-card-empty {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(260px, 0.9fr) 1.1fr;
+  }
+
+  .banner-card-empty .banner-photo {
+    aspect-ratio: auto;
+  }
+
+  .banner-card-empty .banner-body {
+    align-content: center;
+    padding: 1.6rem 1.8rem;
+  }
+
+  .honor-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+
+  .honor-card-empty {
+    grid-column: 1 / -1;
+    align-items: center;
+    padding: 1.4rem 1.6rem;
+  }
+
+  .honor-card-empty .jersey-badge {
+    min-width: 6rem;
+    height: 4.6rem;
+    font-size: 2.5rem;
+  }
+}
+
+@media (min-width: 800px) {
+  .featured-tee {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 2rem;
+    padding: 1.4rem;
+  }
+
+  .trophy-teaser-inner {
+    grid-template-columns: auto 1fr;
+    gap: 3rem;
+  }
+
+  .teaser-wordmark {
+    width: 270px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .banner-grid:not(:has(.banner-card-empty)) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media print {
+  .team-banner,
+  .pillar,
+  .standing,
+  .gear-types li,
+  .featured-tee,
+  .trophy-callout,
+  .banner-card,
+  .honor-card {
+    clip-path: none;
+  }
+
+  .band::before,
+  .page-hero::after,
+  .site-footer::after,
+  .hero-copy::before,
+  .footer-wordmark,
+  .teaser-wordmark {
+    display: none !important;
   }
 }
