@@ -158,6 +158,7 @@
               <li><span class="sport-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-track"/></svg></span>Track &amp; Field</li>
               <li><span class="sport-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-lacrosse"/></svg></span>Lacrosse</li>
               <li><span class="sport-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-wrestling"/></svg></span>Wrestling</li>
+              <li><span class="sport-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-golf"/></svg></span>Golf</li>
           </ul>
         </aside>
 
@@ -196,7 +197,7 @@
                   <li><span class="jersey" aria-hidden="true">#7</span><span class="player"><span class="sr-only">Jersey 7, </span>Bash Kivela<span class="player-sports"><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Football" aria-label="Football"><use href="#icon-football"/></svg></span><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Wrestling" aria-label="Wrestling"><use href="#icon-wrestling"/></svg></span></span></span><span class="player-meta">Age 10 · <span class="sr-only">bats/throws </span>R/R</span></li>
                   <li><span class="jersey" aria-hidden="true">#10</span><span class="player"><span class="sr-only">Jersey 10, </span>Grady Kuehl<span class="player-sports"><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Basketball" aria-label="Basketball"><use href="#icon-basketball"/></svg></span><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Football" aria-label="Football"><use href="#icon-football"/></svg></span></span></span><span class="player-meta">Age 10 · <span class="sr-only">bats/throws </span>R/R</span></li>
                   <li><span class="jersey" aria-hidden="true">#11</span><span class="player"><span class="sr-only">Jersey 11, </span>Jackson Iddins<span class="player-sports"><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Football" aria-label="Football"><use href="#icon-football"/></svg></span><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Basketball" aria-label="Basketball"><use href="#icon-basketball"/></svg></span></span></span><span class="player-meta">Age 10 · <span class="sr-only">bats/throws </span>R/R</span></li>
-                  <li><span class="jersey" aria-hidden="true">#12</span><span class="player"><span class="sr-only">Jersey 12, </span>Easton Starlings</span><span class="player-meta">Age 9 · <span class="sr-only">bats/throws </span>R/R</span></li>
+                  <li><span class="jersey" aria-hidden="true">#12</span><span class="player"><span class="sr-only">Jersey 12, </span>Easton Starlings<span class="player-sports"><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Golf" aria-label="Golf"><use href="#icon-golf"/></svg></span></span></span><span class="player-meta">Age 9 · <span class="sr-only">bats/throws </span>R/R</span></li>
                   <li><span class="jersey" aria-hidden="true">#23</span><span class="player"><span class="sr-only">Jersey 23, </span>Benson Sutter<span class="player-sports"><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Football" aria-label="Football"><use href="#icon-football"/></svg></span><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Basketball" aria-label="Basketball"><use href="#icon-basketball"/></svg></span><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Track &amp; Field" aria-label="Track &amp; Field"><use href="#icon-track"/></svg></span></span></span><span class="player-meta">Age 10 · <span class="sr-only">bats/throws </span>L/R</span></li>
                   <li><span class="jersey" aria-hidden="true">#42</span><span class="player"><span class="sr-only">Jersey 42, </span>Bennett Sampson<span class="player-sports"><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Soccer" aria-label="Soccer"><use href="#icon-soccer"/></svg></span><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Basketball" aria-label="Basketball"><use href="#icon-basketball"/></svg></span></span></span><span class="player-meta">Age 10 · <span class="sr-only">bats/throws </span>L/R</span></li>
                   <li><span class="jersey" aria-hidden="true">#44</span><span class="player"><span class="sr-only">Jersey 44, </span>Jordan Boyd<span class="player-sports"><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Soccer" aria-label="Soccer"><use href="#icon-soccer"/></svg></span><span class="sport-badge"><svg viewBox="0 0 24 24" role="img" title="Basketball" aria-label="Basketball"><use href="#icon-basketball"/></svg></span></span></span><span class="player-meta">Age 10 · <span class="sr-only">bats/throws </span>R/R</span></li>
@@ -388,7 +389,12 @@
             <figcaption>Embroidered trident hat</figcaption>
           </figure>
         </div>
-        <ul class="store-preview">
+        <aside class="store-pass-through store-pass-through-quiet">
+          <p class="store-pass-through-title">No Program Markup — Pass-Through Fanwear Only</p>
+          <p>Nobody in the Tritons program makes money or adds a markup on the Team Store. You pay Spin Tees' direct team price—nothing extra—and Spin Tees handles payment and production.</p>
+        </aside>
+        <!-- No-JS fallback. script.js replaces these with four random items on each visit. -->
+        <ul class="store-preview" data-store-preview>
           <li>
             <a href="gear.html#store-tees">
               <span class="store-preview-photo">
@@ -624,6 +630,13 @@
         <path d="M3.2 9.4c.3-1.2 1.3-2 2.6-2h2.6c1 0 1.8.5 2.3 1.3l1.6 2.4h-1.1l2 1.6c.5.4.5 1.1.1 1.5-.4.4-1 .4-1.4 0l-2.6-2.2H8.2l-1.4 3.2 2.4 1.6c.5.3.6 1 .3 1.5l-2.1 3.6c-.3.5-1 .7-1.5.4-.5-.3-.7-1-.4-1.5l1.6-2.8-2.3-1.6c-.6-.4-.8-1.2-.5-1.9l1.2-2.9H4.4l-1.1 2.3c-.3.6-1 .8-1.5.5-.6-.3-.8-1-.5-1.5Z"/>
         <path d="M20.8 9.4c-.3-1.2-1.3-2-2.6-2h-2.6c-1 0-1.8.5-2.3 1.3l-1.6 2.4h1.1l-2 1.6c-.5.4-.5 1.1-.1 1.5.4.4 1 .4 1.4 0l2.6-2.2h1.1l1.4 3.2-2.4 1.6c-.5.3-.6 1-.3 1.5l2.1 3.6c.3.5 1 .7 1.5.4.5-.3.7-1 .4-1.5l-1.6-2.8 2.3-1.6c.6-.4.8-1.2.5-1.9l-1.2-2.9h1.1l1.1 2.3c.3.6 1 .8 1.5.5.6-.3.8-1 .5-1.5Z"/>
       </g>
+    </symbol>
+    <symbol id="icon-golf" viewBox="0 0 24 24">
+      <path d="M10.85 1.9h1.7V19.2h-1.7z" fill="currentColor"/>
+      <path d="M12.55 2.2 20.7 6.35 12.55 10.5Z" fill="currentColor"/>
+      <circle cx="6.35" cy="15.85" r="2.55" fill="currentColor"/>
+      <path d="M5.05 14.9c.65.5 1.05 1.25 1.05 2.05" fill="none" stroke="var(--sport-bg)" stroke-width="0.95" stroke-linecap="round"/>
+      <path d="M2.5 20.85c2.5-.9 5.1-1.15 8-.45 2.6.65 5.2.5 8.4-.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
     </symbol>
   </svg>
   <script src="script.js" defer></script>
