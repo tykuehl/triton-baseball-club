@@ -183,7 +183,7 @@ const NO_FINALS = "No final scores yet — Spring 2027 opens Jan 29";
 let gcLinks = {};
 
 function loadScheduleJson() {
-  const needed = document.querySelector("[data-record], #schedule-list, #records-root");
+  const needed = document.querySelector("[data-record], #schedule-list, #records-root, #home-upcoming-schedule");
   if (!needed) return Promise.resolve(null);
   return fetch("data/schedule.json", { cache: "no-cache" })
     .then((response) => {
@@ -831,6 +831,170 @@ function initTrophyCase() {
     });
 }
 
+const HOME_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function homeUpcomingEmpty() {
+  const item = document.createElement("li");
+  item.className = "upcoming-empty";
+  item.textContent = "Spring 2027 schedules sync automatically from GameChanger.";
+  return item;
+}
+
+function pacificDay(value) {
+  const raw = String(value || "");
+  if (!raw) return "";
+  if (raw.indexOf("T") === -1) return /^\d{4}-\d{2}-\d{2}/.test(raw) ? raw.slice(0, 10) : "";
+  const parsed = Date.parse(raw);
+  if (!Number.isFinite(parsed)) return "";
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: PACIFIC,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(parsed));
+}
+
+function homeUpcomingEvents(events) {
+  const today = pacificToday();
+  return (events || [])
+    .filter((event) => {
+      if (!event || !event.start) return false;
+      const start = pacificDay(event.start);
+      if (!start) return false;
+      const end = pacificDay(event.end) || start;
+      return end >= today;
+    })
+    .sort((a, b) => String(a.start).localeCompare(String(b.start)) || String(a.title || "").localeCompare(String(b.title || "")));
+}
+
+function homeDateParts(event) {
+  const raw = String(event.start);
+  if (event.allDay || raw.indexOf("T") === -1) {
+    const parts = dateOnly(raw).split("-").map(Number);
+    return { mo: HOME_MONTHS[parts[1] - 1].toUpperCase(), dy: String(parts[2]) };
+  }
+  const formatted = new Intl.DateTimeFormat("en-US", {
+    timeZone: PACIFIC,
+    month: "short",
+    day: "numeric",
+  }).formatToParts(new Date(raw));
+  const month = formatted.find((part) => part.type === "month");
+  const day = formatted.find((part) => part.type === "day");
+  return {
+    mo: month ? month.value.replace(".", "").toUpperCase() : "",
+    dy: day ? day.value : "",
+  };
+}
+
+function homeKindLabel(kind) {
+  const value = String(kind || "event").trim().toLowerCase();
+  if (!value) return "Event";
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function formatUpcomingSpan(start, end) {
+  const s = dateOnly(start).split("-").map(Number);
+  const e = dateOnly(end).split("-").map(Number);
+  const open = HOME_MONTHS[s[1] - 1] + " " + s[2];
+  if (s[0] === e[0] && s[1] === e[1]) return open + "\u2013" + e[2];
+  if (s[0] === e[0]) return open + "\u2013" + HOME_MONTHS[e[1] - 1] + " " + e[2];
+  return open + ", " + s[0] + "\u2013" + HOME_MONTHS[e[1] - 1] + " " + e[2] + ", " + e[0];
+}
+
+function homeMetaText(event) {
+  const label = homeKindLabel(event.kind || eventKind(event));
+  const startDay = dateOnly(event.start);
+  const endDay = dateOnly(event.end);
+  if (event.allDay && endDay && endDay !== startDay) return label + " \u00b7 " + formatUpcomingSpan(event.start, event.end);
+  if (!event.allDay && String(event.start).indexOf("T") !== -1) {
+    const clock = formatClock(event.start);
+    if (clock && clock !== "Invalid Date") return label + " \u00b7 " + clock;
+  }
+  return label;
+}
+
+function homeCityLine(line) {
+  const match = String(line || "").match(/^(.*?)(?:,\s*|\s+)([A-Za-z]{2})$/);
+  if (!match) return line;
+  const city = match[1].replace(/,\s*$/, "").trim();
+  if (!city) return line;
+  return city + ", " + match[2].toUpperCase();
+}
+
+function homeLocation(location) {
+  const lines = String(location || "")
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  if (!lines.length) return "";
+  if (lines.length === 1) return lines[0];
+  return homeCityLine(lines[lines.length - 1]);
+}
+
+function homeTeamPill(team) {
+  const pill = document.createElement("span");
+  const key = String(team || "").toLowerCase();
+  pill.className = "team-pill" + (key === "10u" || key === "11u" || key === "12u" ? " team-pill-" + key : "");
+  pill.textContent = team || "";
+  return pill;
+}
+
+function homeUpcomingItem(event) {
+  const item = document.createElement("li");
+  item.className = "upcoming-item";
+
+  const when = homeDateParts(event);
+  const badge = document.createElement("p");
+  badge.className = "upcoming-date";
+  const month = document.createElement("span");
+  month.className = "mo";
+  month.textContent = when.mo;
+  const day = document.createElement("span");
+  day.className = "dy";
+  day.textContent = when.dy;
+  badge.append(month, day);
+
+  const copy = document.createElement("div");
+  const meta = document.createElement("p");
+  meta.className = "upcoming-meta";
+  if (event.team) meta.append(homeTeamPill(event.team));
+  const kind = document.createElement("span");
+  kind.className = "kind-tag";
+  kind.textContent = homeMetaText(event);
+  meta.append(kind);
+
+  const title = document.createElement("p");
+  title.className = "upcoming-title";
+  title.textContent = event.title || "";
+  copy.append(meta, title);
+
+  const place = homeLocation(event.location);
+  if (place) {
+    const sub = document.createElement("p");
+    sub.className = "upcoming-sub";
+    sub.textContent = place;
+    copy.append(sub);
+  }
+
+  item.append(badge, copy);
+  return item;
+}
+
+function initHomeUpcoming(schedulePromise) {
+  const list = document.querySelector("#home-upcoming-schedule");
+  if (!list || !schedulePromise) return;
+  schedulePromise.then((json) => {
+    const events = json && Array.isArray(json.events) ? json.events : null;
+    const upcoming = events ? homeUpcomingEvents(events).slice(0, 5) : [];
+    list.replaceChildren();
+    if (!events || upcoming.length === 0) {
+      list.append(homeUpcomingEmpty());
+      return;
+    }
+    upcoming.forEach((event) => list.append(homeUpcomingItem(event)));
+  });
+}
+
 ready(() => {
   initNav();
   initStore();
@@ -844,4 +1008,5 @@ ready(() => {
   });
   initSchedule(schedulePromise);
   initRecords(schedulePromise);
+  initHomeUpcoming(schedulePromise);
 });
