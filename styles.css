@@ -2420,21 +2420,17 @@ body.nav-open {
   background: var(--navy);
 }
 
-.shot-feature img {
-  aspect-ratio: 16 / 9;
-  object-position: 62% 20%;
-}
-
 .shot-hat img {
   aspect-ratio: 1 / 1;
   object-fit: contain;
   background: var(--white);
 }
 
-.shot-mark img {
-  aspect-ratio: 1 / 1;
+/* Game-day uniform cards share a 3:2 frame so the four photos stay even. */
+.gallery .shot-hat img {
+  aspect-ratio: 3 / 2;
   object-fit: contain;
-  background: var(--navy);
+  background: var(--white);
 }
 
 .shot figcaption {
@@ -2693,6 +2689,13 @@ body.nav-open {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Six hats stay three across so desktop is a 2×3 grid. */
+@media (min-width: 720px) {
+  #store-hats .store-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .gear-types {
   display: grid;
   gap: 0.8rem;
@@ -2735,10 +2738,6 @@ body.nav-open {
   .gallery,
   .gear-types {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .shot-feature {
-    grid-column: 1 / -1;
   }
 }
 
