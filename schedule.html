@@ -88,11 +88,16 @@
           <li><span class="kind-pill kind-pill-game">Game</span> Scheduled game with a Pacific Time and opponent.</li>
           <li><span class="result-pill result-w">Final · W</span> Completed game. Box scores are on GameChanger.</li>
         </ul>
-        <div class="filters team-filters" role="tablist" aria-label="Filter schedule by team">
-          <button type="button" role="tab" id="filter-all" aria-selected="true" aria-controls="schedule-list" data-team="all">All Teams</button>
-          <button type="button" role="tab" id="filter-10u" aria-selected="false" aria-controls="schedule-list" data-team="10U">10U</button>
-          <button type="button" role="tab" id="filter-11u" aria-selected="false" aria-controls="schedule-list" data-team="11U">11U</button>
-          <button type="button" role="tab" id="filter-12u" aria-selected="false" aria-controls="schedule-list" data-team="12U">12U</button>
+        <div class="schedule-toolbar">
+          <div class="filters team-filters" role="tablist" aria-label="Filter schedule by team">
+            <button type="button" role="tab" id="filter-all" aria-selected="true" aria-controls="schedule-list" data-team="all">All Teams</button>
+            <button type="button" role="tab" id="filter-10u" aria-selected="false" aria-controls="schedule-list" data-team="10U">10U</button>
+            <button type="button" role="tab" id="filter-11u" aria-selected="false" aria-controls="schedule-list" data-team="11U">11U</button>
+            <button type="button" role="tab" id="filter-12u" aria-selected="false" aria-controls="schedule-list" data-team="12U">12U</button>
+          </div>
+          <div class="filters practice-filter">
+            <button type="button" id="filter-practices" aria-pressed="false" aria-controls="schedule-list">Practices Only</button>
+          </div>
         </div>
         <div class="filters status-filters" role="tablist" aria-label="Filter schedule by status">
           <button type="button" role="tab" id="status-all" aria-selected="true" data-status="all">All</button>

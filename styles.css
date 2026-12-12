@@ -1213,6 +1213,36 @@ body.nav-open {
   color: var(--white);
 }
 
+.schedule-toolbar {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.schedule-toolbar .filters {
+  margin-bottom: 0;
+}
+
+.filters.practice-filter {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 800px) {
+  .schedule-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+  }
+
+  .filters.practice-filter {
+    grid-template-columns: auto;
+  }
+
+  .practice-filter button {
+    padding-inline: 1rem;
+    white-space: nowrap;
+  }
+}
+
 .leaderboard-sync {
   margin-top: 0.45rem;
 }
@@ -1531,7 +1561,8 @@ body.nav-open {
   color: var(--white);
 }
 
-.kind-pill-event {
+.kind-pill-event,
+.kind-pill-practice {
   background: var(--slate);
   color: var(--navy);
   box-shadow: inset 0 0 0 1px rgba(8, 47, 84, 0.22);
@@ -1613,7 +1644,8 @@ body.nav-open {
   background: var(--white);
 }
 
-.game-event {
+.game-event,
+.game-practice {
   border-left-color: var(--navy-mid);
 }
 

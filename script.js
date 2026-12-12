@@ -331,8 +331,10 @@ function initSchedule(schedulePromise) {
 
   let activeTeam = "all";
   let activeStatus = "all";
+  let practicesOnly = false;
   let data = null;
   let failed = false;
+  const practiceButton = document.querySelector("#filter-practices");
 
   function wireTabs(tabs, read, apply) {
     tabs.forEach((button, index) => {
@@ -364,6 +366,14 @@ function initSchedule(schedulePromise) {
   wireTabs(teamTabs, (button) => button.getAttribute("data-team") || "all", selectTeam);
   wireTabs(statusTabs, (button) => button.getAttribute("data-status") || "all", selectStatus);
 
+  if (practiceButton) {
+    practiceButton.addEventListener("click", () => {
+      practicesOnly = practiceButton.getAttribute("aria-pressed") !== "true";
+      practiceButton.setAttribute("aria-pressed", practicesOnly ? "true" : "false");
+      render();
+    });
+  }
+
   function render() {
     if (failed) return;
     list.replaceChildren();
@@ -373,8 +383,10 @@ function initSchedule(schedulePromise) {
     }
     const events = (data.events || []).filter((event) => event && event.start && (activeTeam === "all" || event.team === activeTeam));
     events.sort((a, b) => String(a.start).localeCompare(String(b.start)) || String(a.title || "").localeCompare(String(b.title || "")));
-    const blocks = filterBlocks(groupSchedule(events), activeStatus);
+    const visible = practicesOnly ? events.filter(isPracticeEvent) : events;
+    const blocks = filterBlocks(groupSchedule(visible), activeStatus);
     if (blocks.length === 0) {
+      if (practicesOnly) return;
       const message = activeStatus === "results" ? NO_FINALS : EMPTY_SCHEDULE;
       list.append(note(message, "schedule-empty"));
       return;
@@ -487,7 +499,40 @@ function formatRange(start, end) {
   return months[s[1] - 1] + " " + s[2] + ", " + s[0] + " – " + months[e[1] - 1] + " " + e[2] + ", " + e[0];
 }
 
+function isPracticeLabel(value) {
+  if (Array.isArray(value)) return value.some(isPracticeLabel);
+  const label = String(value || "").trim().toLowerCase();
+  return label === "practice" || label === "practices";
+}
+
+// Calendar feeds store kind as game, tournament, or event. A practice is an
+// explicit practice label, or a practice / workout / cage / indoor-practice
+// title that is not a head-to-head game or a named tournament.
+function isPracticeEvent(event) {
+  if (!event || typeof event !== "object") return false;
+  if (isPracticeLabel(event.kind) || isPracticeLabel(event.type) || isPracticeLabel(event.category)) return true;
+
+  const title = String(event.title || "").replace(/\s+/g, " ").trim();
+  if (!title) return false;
+
+  const versus = /(?:^|\s)(?:vs\.?|versus)(?:\s|$)/i.test(title);
+  const atMatch = title.match(/(?:^|\s)@(?:\s|$)/);
+  const head = atMatch ? title.slice(0, atMatch.index) : title;
+  const tournamentName = /\b(?:tournaments?|classics?|bash|showcase|invitational|jamboree)\b/i.test(title);
+  const sessionInHead = /\b(?:practices?|workouts?|batting\s+cages?|hitting\s+cages?|indoor\s+practices?|cages?)\b/i.test(head);
+
+  // "Practice vs Alumni" is a game. "@" before a place ("Practice @ Tumwater") is not.
+  if (versus) return false;
+  if (atMatch && !sessionInHead) return false;
+  if (tournamentName && !/^(?:practices?|workouts?|batting\s+cages?|hitting\s+cages?|indoor\s+practices?)\b/i.test(title)) return false;
+  if (/\b(?:practices?|workouts?|batting\s+cages?|hitting\s+cages?|indoor\s+practices?)\b/i.test(head)) return true;
+  if (/^indoor(?:\s+(?:practice|workout|session|cage|cages?|hitting|bp))?(?:\s*(?:@|[-:–—|]).*)?$/i.test(title)) return true;
+  if (/\bcages?\b/i.test(head)) return true;
+  return false;
+}
+
 function eventKind(event) {
+  if (isPracticeEvent(event)) return "practice";
   if (event.kind === "tournament" || event.kind === "game" || event.kind === "event") return event.kind;
   const title = event.title || "";
   const detail = event.detail || "";
@@ -509,7 +554,7 @@ function groupSchedule(events) {
   const blocks = [];
   events.filter((event) => eventKind(event) === "tournament").forEach((tournament) => {
     const games = events.filter((event) => {
-      if (event === tournament || event.team !== tournament.team || eventKind(event) === "tournament") return false;
+      if (event === tournament || event.team !== tournament.team || eventKind(event) === "tournament" || eventKind(event) === "practice") return false;
       return dayKey(event) >= dateOnly(tournament.start) && dayKey(event) <= dateOnly(tournament.end || tournament.start);
     });
     games.forEach((game) => claimed.add(game));
@@ -630,7 +675,7 @@ function resultPill(event) {
 function gameCard(event) {
   const kind = eventKind(event);
   const article = document.createElement("article");
-  article.className = kind === "event" ? "game game-event" : "game";
+  article.className = kind === "practice" ? "game game-practice" : kind === "event" ? "game game-event" : "game";
   const top = document.createElement("div");
   top.className = "game-top";
   const time = document.createElement("p");
@@ -640,7 +685,10 @@ function gameCard(event) {
     : (event.end && dateOnly(event.end) !== dateOnly(event.start) ? formatRange(event.start, event.end) : "All day");
   time.textContent = when;
   top.append(
-    kindPill(kind === "event" ? "Event" : "Game", kind === "event" ? "kind-pill-event" : "kind-pill-game"),
+    kindPill(
+      kind === "practice" ? "Practice" : kind === "event" ? "Event" : "Game",
+      kind === "practice" ? "kind-pill-practice" : kind === "event" ? "kind-pill-event" : "kind-pill-game"
+    ),
     teamBadge(event.team)
   );
   const title = document.createElement("h3");
