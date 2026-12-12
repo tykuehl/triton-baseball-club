@@ -1236,6 +1236,10 @@ const LIVE_SCOREBOARDS = {
     target: "#gc-schedule-widget-x545",
     widgetId: "9afa9f3a-b62f-4721-bf8b-bc659715bc29",
   },
+  "11U": {
+    target: "#gc-schedule-widget-wr8e",
+    widgetId: "f8b2339c-e105-4c0f-a13e-4f44a9e363f0",
+  },
   "12U": {
     target: "#gc-schedule-widget-9ay6",
     widgetId: "1606abab-5d67-4063-b66c-b4dfae10b221",
