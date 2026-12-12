@@ -1,6 +1,6 @@
 {
   "timezone": "America/Los_Angeles",
-  "updated": "2026-12-12T04:47:01Z",
+  "updated": "2026-12-12T06:12:11Z",
   "teams": {
     "10U": {
       "name": "10U Tritons",
@@ -33,7 +33,7 @@
   "events": [
     {
       "team": "10U",
-      "title": "Too Tier Twin Cities Classic",
+      "title": "Top Tier Twin Cities Classic",
       "kind": "tournament",
       "allDay": true,
       "start": "2027-01-29",
