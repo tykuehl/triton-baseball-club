@@ -106,6 +106,135 @@ function initStore() {
   });
 }
 
+/**
+ * Homepage Team Gear preview. Mirrors every item in gear.html.
+ * The four tiles in index.html stay in the markup as a no-JS fallback.
+ * Each visit replaces them once with four items from different categories.
+ */
+const TEAM_STORE_ITEMS = [
+  ["Navy Performance Tee", "T-Shirts", "gear.html#store-tees", "assets/tritons-navy-tee.jpg", true],
+  ["Heather Grey Wordmark Tee", "T-Shirts", "gear.html#store-tees", "assets/store/01-heather-grey-tee.jpg"],
+  ["White Trident Tee", "T-Shirts", "gear.html#store-tees", "assets/store/02-white-trident-tee.jpg"],
+  ["Navy Right-Chest Trident Tee", "T-Shirts", "gear.html#store-tees", "assets/store/18-navy-trident-tee.jpg"],
+  ["Navy Trident & Player Number Tee", "T-Shirts", "gear.html#store-tees", "assets/store/19-navy-trident-number-tee.jpg"],
+  ["Neon Green Wordmark Tee", "T-Shirts", "gear.html#store-tees", "assets/store/23-neon-green-wordmark-tee.jpg"],
+  ["Women's Heather Grey V-Neck Tee", "Women's V-Necks", "gear.html#store-vnecks", "assets/store/20-womens-vneck-grey.jpg"],
+  ["Women's White V-Neck Tee", "Women's V-Necks", "gear.html#store-vnecks", "assets/store/21-womens-vneck-white.jpg"],
+  ["Women's Navy V-Neck Tee", "Women's V-Necks", "gear.html#store-vnecks", "assets/store/22-womens-vneck-navy.jpg"],
+  ["Women's Neon Green V-Neck Tee", "Women's V-Necks", "gear.html#store-vnecks", "assets/store/25-womens-neon-green-vneck.jpg"],
+  ["Women's Navy Racerback Tank", "Women's Racerback Tanks", "gear.html#store-racerbacks", "assets/store/27-womens-racerback-navy.jpg"],
+  ["Women's Heather Grey Racerback Tank", "Women's Racerback Tanks", "gear.html#store-racerbacks", "assets/store/28-womens-racerback-grey.jpg"],
+  ["Women's White Racerback Tank", "Women's Racerback Tanks", "gear.html#store-racerbacks", "assets/store/29-womens-racerback-white.jpg"],
+  ["Women's Neon Green Racerback Tank", "Women's Racerback Tanks", "gear.html#store-racerbacks", "assets/store/30-womens-racerback-neon-green.jpg"],
+  ["Navy Long Sleeve Tee", "Long Sleeve", "gear.html#store-long-sleeve", "assets/store/05-navy-long-sleeve-tee.jpg"],
+  ["Heather Grey Long Sleeve Tee", "Long Sleeve", "gear.html#store-long-sleeve", "assets/store/16-heather-grey-long-sleeve.jpg"],
+  ["Navy Pullover Hoodie", "Hoodies", "gear.html#store-hoodies", "assets/store/03-navy-pullover-hoodie.jpg"],
+  ["Heather Grey Pullover Hoodie", "Hoodies", "gear.html#store-hoodies", "assets/store/14-heather-grey-hoodie.jpg"],
+  ["Heather Grey Crewneck Sweatshirt", "Crewnecks & Quarter-Zips", "gear.html#store-sweatshirts", "assets/store/04-heather-grey-crewneck.jpg"],
+  ["Navy Crewneck Sweatshirt", "Crewnecks & Quarter-Zips", "gear.html#store-sweatshirts", "assets/store/15-navy-crewneck.jpg"],
+  ["Navy Quarter-Zip Pullover", "Crewnecks & Quarter-Zips", "gear.html#store-sweatshirts", "assets/store/10-navy-quarter-zip.jpg"],
+  ["Navy Short-Sleeve Cage Jacket", "Crewnecks & Quarter-Zips", "gear.html#store-sweatshirts", "assets/store/31-navy-cage-jacket.jpg"],
+  ["All-Navy Team Hat", "Hats", "gear.html#store-hats", "assets/store/26-all-navy-team-hat.jpg"],
+  ["White & Navy Trucker Cap", "Hats", "gear.html#store-hats", "assets/store/06-alt-hat-white-navy-trucker.jpg"],
+  ["Heather Grey & Navy Cap", "Hats", "gear.html#store-hats", "assets/store/07-alt-hat-grey-navy-cap.jpg"],
+  ["All-Navy White Outline Trident Cap", "Hats", "gear.html#store-hats", "assets/store/11-alt-hat-navy-white-outline.jpg"],
+  ["Navy & White Mesh Trucker Cap", "Hats", "gear.html#store-hats", "assets/store/12-alt-hat-navy-white-mesh-trucker.jpg"],
+  ["Neon Green Front / Navy Cap", "Hats", "gear.html#store-hats", "assets/store/13-alt-hat-green-front-navy.jpg"],
+  ["Navy Trident Knit Beanie", "Beanies", "gear.html#store-beanies", "assets/store/09-navy-knit-beanie.jpg"],
+  ["Navy Wordmark Knit Beanie", "Beanies", "gear.html#store-beanies", "assets/store/17-navy-wordmark-beanie.jpg"],
+  ["Neon Green Trident Knit Beanie", "Beanies", "gear.html#store-beanies", "assets/store/24-neon-green-beanie.jpg"],
+  ["Youth Sibling Jersey Tee", "Youth", "gear.html#store-siblings", "assets/store/08-youth-sibling-jersey-tee.jpg"],
+].map((row) => ({
+  name: row[0],
+  tag: row[1],
+  href: row[2],
+  src: row[3],
+  wide: row[4] === true,
+}));
+
+function shuffleStoreItems(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const swap = copy[i];
+    copy[i] = copy[j];
+    copy[j] = swap;
+  }
+  return copy;
+}
+
+function pickStorePreview(items, count) {
+  const byTag = new Map();
+  items.forEach((item) => {
+    const group = byTag.get(item.tag);
+    if (group) group.push(item);
+    else byTag.set(item.tag, [item]);
+  });
+
+  const picked = [];
+  const used = new Set();
+  shuffleStoreItems([...byTag.keys()]).forEach((tag) => {
+    if (picked.length >= count) return;
+    const choices = byTag.get(tag).filter((item) => !used.has(item));
+    if (!choices.length) return;
+    const choice = choices[Math.floor(Math.random() * choices.length)];
+    used.add(choice);
+    picked.push(choice);
+  });
+
+  if (picked.length < count) {
+    shuffleStoreItems(items).forEach((item) => {
+      if (picked.length >= count || used.has(item)) return;
+      used.add(item);
+      picked.push(item);
+    });
+  }
+
+  return shuffleStoreItems(picked);
+}
+
+function storePreviewCard(item) {
+  const li = document.createElement("li");
+  const link = document.createElement("a");
+  link.href = item.href;
+
+  const photo = document.createElement("span");
+  photo.className = "store-preview-photo";
+  const img = document.createElement("img");
+  img.src = item.src;
+  img.width = 800;
+  img.height = 800;
+  img.alt = "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  if (item.wide) img.className = "store-photo-wide";
+  photo.append(img);
+
+  const copy = document.createElement("span");
+  copy.className = "store-preview-copy";
+  const tag = document.createElement("span");
+  tag.className = "store-preview-tag";
+  tag.textContent = item.tag;
+  const name = document.createElement("span");
+  name.className = "store-preview-name";
+  name.textContent = item.name;
+  copy.append(tag, name);
+
+  link.append(photo, copy);
+  li.append(link);
+  return li;
+}
+
+function initStorePreview() {
+  const list = document.querySelector("[data-store-preview]");
+  if (!list || list.dataset.previewReady === "1") return;
+  if (TEAM_STORE_ITEMS.length < 4) return;
+  const picks = pickStorePreview(TEAM_STORE_ITEMS, 4);
+  if (picks.length < 4) return;
+  list.replaceChildren(...picks.map(storePreviewCard));
+  list.dataset.previewReady = "1";
+}
+
 function initCoiRequest() {
   const link = document.querySelector("#request-coi");
   const topic = document.querySelector("#contact-topic");
@@ -1315,7 +1444,10 @@ function initLiveScoreboards() {
   select(current, false);
 }
 
+initStorePreview();
+
 ready(() => {
+  initStorePreview();
   initNav();
   initStore();
   initCoiRequest();
