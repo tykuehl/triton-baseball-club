@@ -1,8 +1,8 @@
 # Tritons Baseball Club
 
-Static site for Tritons Baseball Club in Tumwater, WA, built for GitHub Pages at [https://tykuehl.github.io/triton-baseball-club/](https://tykuehl.github.io/triton-baseball-club/).
+Static site for Tritons Baseball Club in Tumwater, WA, published with GitHub Pages at [https://tritonsbaseballclub.com/](https://tritonsbaseballclub.com/).
 
-There is no build step. `index.html`, `styles.css`, `script.js`, and `assets/` are served as-is. Paths are relative so the site works from the project subpath.
+There is no build step. `index.html`, `styles.css`, `script.js`, and `assets/` are served as-is. Paths are relative, so styles, scripts, images, and data resolve from the site root.
 
 ## Enable GitHub Pages
 
@@ -12,7 +12,7 @@ There is no build step. `index.html`, `styles.css`, `script.js`, and `assets/` a
 4. Set **Branch** to `main` and **Folder** to `/ (root)`.
 5. Save.
 
-GitHub publishes the `main` branch root. `.nojekyll` tells Pages to skip Jekyll. After the setting is saved, the site is available at the URL above (the first deploy can take a minute).
+GitHub publishes the `main` branch root. `.nojekyll` tells Pages to skip Jekyll. The root `CNAME` file sets the custom domain to `tritonsbaseballclub.com`. After the setting is saved, the site is available at the URL above (the first deploy can take a minute).
 
 ## Preview locally
 
