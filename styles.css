@@ -359,6 +359,7 @@ p {
     align-items: center;
     min-height: 44px;
     font-size: 0.86rem;
+    white-space: nowrap;
   }
 }
 
@@ -3204,6 +3205,17 @@ body.nav-open {
   .site-nav a {
     font-size: 0.78rem;
     letter-spacing: 0.05em;
+  }
+}
+
+@media (min-width: 1440px) {
+  .site-nav ul {
+    gap: 0.7rem;
+  }
+
+  .site-nav a {
+    font-size: 0.84rem;
+    letter-spacing: 0.055em;
   }
 }
 
