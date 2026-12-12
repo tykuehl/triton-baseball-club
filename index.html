@@ -286,9 +286,19 @@
         <p class="kicker">Spring 2027 · Next Up</p>
         <h2 class="section-title">Schedule</h2>
         <p class="sync-note">Synced automatically from GameChanger across 10U, 11U, and 12U.</p>
-        <ul class="upcoming-list" id="home-upcoming-schedule" aria-live="polite">
-          <li class="upcoming-empty">Loading upcoming schedule…</li>
-        </ul>
+        <div class="schedule-pair">
+          <ul class="upcoming-list" id="home-upcoming-schedule" aria-live="polite">
+            <li class="upcoming-empty">Loading upcoming schedule…</li>
+          </ul>
+          <section class="scoreboard-card" aria-labelledby="scoreboard-title">
+            <div class="scoreboard-card-head">
+              <p class="scoreboard-kicker" id="scoreboard-title">Live Scoreboard</p>
+              <p class="scoreboard-source">GameChanger</p>
+            </div>
+            <!-- Div where the widget embeds -->
+            <div id="gc-scoreboard-widget-rj9c" class="scoreboard-widget"></div>
+          </section>
+        </div>
         <p class="more-link"><a href="schedule.html">Full schedule, tournaments, and results</a></p>
       </div>
     </section>
@@ -511,5 +521,16 @@
     </figure>
   </dialog>
   <script src="script.js" defer></script>
+  <!-- Before closing </body> tag -->
+  <script src="https://widgets.gc.com/static/js/sdk.v1.js"></script>
+  <script>
+    if (window.GC && window.GC.scoreboard) {
+      window.GC.scoreboard.init({
+        target: "#gc-scoreboard-widget-rj9c",
+        widgetId: "f0b3d60c-414b-4167-8b49-7595a4b7e0ee",
+        maxVerticalGamesVisible: 4,
+      });
+    }
+  </script>
 </body>
 </html>

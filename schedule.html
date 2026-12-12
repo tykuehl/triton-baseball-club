@@ -60,6 +60,14 @@
     </header>
     <section class="band band-white" id="schedule">
       <div class="wrap">
+        <section class="scoreboard-card scoreboard-card-lead" aria-labelledby="scoreboard-title">
+          <div class="scoreboard-card-head">
+            <p class="scoreboard-kicker" id="scoreboard-title">Live Scoreboard</p>
+            <p class="scoreboard-source">GameChanger</p>
+          </div>
+          <!-- Div where the widget embeds -->
+          <div id="gc-scoreboard-widget-rj9c" class="scoreboard-widget"></div>
+        </section>
         <p class="section-intro">Full brackets stay in GameChanger.</p>
         <ul class="schedule-legend">
           <li><span class="kind-pill kind-pill-tournament">Multi-day event</span> Weekend tournament block. Times may still be TBA.</li>
@@ -126,5 +134,16 @@
     </figure>
   </dialog>
   <script src="script.js" defer></script>
+  <!-- Before closing </body> tag -->
+  <script src="https://widgets.gc.com/static/js/sdk.v1.js"></script>
+  <script>
+    if (window.GC && window.GC.scoreboard) {
+      window.GC.scoreboard.init({
+        target: "#gc-scoreboard-widget-rj9c",
+        widgetId: "f0b3d60c-414b-4167-8b49-7595a4b7e0ee",
+        maxVerticalGamesVisible: 4,
+      });
+    }
+  </script>
 </body>
 </html>
