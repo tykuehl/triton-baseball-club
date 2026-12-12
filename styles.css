@@ -359,6 +359,7 @@ p {
     align-items: center;
     min-height: 44px;
     font-size: 0.86rem;
+    white-space: nowrap;
   }
 }
 
@@ -1009,6 +1010,109 @@ body.nav-open {
   white-space: nowrap;
 }
 
+/* ---- Multi-sport athlete icons ---- */
+.sport-badge {
+  --sport-bg: var(--navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 5px;
+  background: var(--navy);
+  color: var(--lime);
+  box-shadow: inset 0 0 0 1px rgba(89, 159, 30, 0.55);
+}
+
+.sport-badge svg {
+  display: block;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.45rem;
+}
+
+.player-sports {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.multisport-legend {
+  display: grid;
+  gap: 0.6rem 1.25rem;
+  margin: 1.1rem 0 1.25rem;
+  padding: 0.8rem 1rem 0.85rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--green-bright);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.multisport-legend-title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  color: var(--navy);
+}
+
+.multisport-legend-title span {
+  color: var(--green-bright);
+  font-size: 0.6rem;
+  vertical-align: 0.15em;
+  margin-right: 0.3rem;
+}
+
+.multisport-legend-note {
+  margin: 0.1rem 0 0;
+  color: #3e5168;
+  font-size: 0.88rem;
+}
+
+.multisport-legend-note a {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.multisport-legend-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.95rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.multisport-legend-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-weight: 600;
+  font-size: 0.86rem;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .multisport-legend {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+@media print {
+  .multisport-legend { display: none; }
+}
+
 .roster-legend {
   margin: 0;
   color: #3e5168;
@@ -1018,7 +1122,8 @@ body.nav-open {
 @media (min-width: 720px) {
   .roster-list {
     display: block;
-    columns: 2;
+    /* One column until each column can hold a name, sport icons, and age. */
+    column-width: 28rem;
     column-gap: 1.75rem;
   }
 
@@ -3100,6 +3205,17 @@ body.nav-open {
   .site-nav a {
     font-size: 0.78rem;
     letter-spacing: 0.05em;
+  }
+}
+
+@media (min-width: 1440px) {
+  .site-nav ul {
+    gap: 0.7rem;
+  }
+
+  .site-nav a {
+    font-size: 0.84rem;
+    letter-spacing: 0.055em;
   }
 }
 
