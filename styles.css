@@ -1268,19 +1268,14 @@ body.nav-open {
 
 .schedule-status-row .status-filters {
   display: grid;
-  grid-column: 1 / 4;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 @supports (grid-template-columns: subgrid) {
   .schedule-status-row .status-filters {
     grid-template-columns: subgrid;
   }
-}
-
-.schedule-status-row .practice-filter {
-  grid-column: 4;
-  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (max-width: 540px) {
@@ -1293,6 +1288,11 @@ body.nav-open {
   }
 
   .schedule-status-row {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.32fr) minmax(0, 1.08fr) minmax(0, 1.82fr);
+    gap: 0.35rem;
+  }
+
+  .schedule-status-row .status-filters {
     grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.32fr) minmax(0, 1.08fr) minmax(0, 1.82fr);
     gap: 0.35rem;
   }
