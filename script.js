@@ -261,6 +261,60 @@ function initCoiRequest() {
   }
 }
 
+function initContactForm() {
+  const form = document.querySelector("#contact-form");
+  if (!form) return;
+  const status = document.querySelector("#contact-form-status");
+  const button = form.querySelector('button[type="submit"]');
+  if (!button) return;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (form.dataset.submitting === "1") return;
+
+    const originalText = button.textContent.trim() || "Send Message";
+    form.dataset.submitting = "1";
+    button.disabled = true;
+    button.textContent = "Sending...";
+    if (status) {
+      status.hidden = true;
+      status.textContent = "";
+      status.className = "form-status";
+    }
+
+    try {
+      const endpoint = form.action.includes("formsubmit.co/ajax/")
+        ? form.action
+        : form.action.replace("formsubmit.co/", "formsubmit.co/ajax/");
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new FormData(form),
+      });
+      const data = await response.json();
+      if (!response.ok || data.success === "false" || data.success === false) {
+        throw new Error("FormSubmit rejected the message");
+      }
+      form.reset();
+      if (status) {
+        status.className = "form-status is-success";
+        status.textContent = "Message sent! Thanks for reaching out — we'll get back to you soon.";
+        status.hidden = false;
+      }
+    } catch {
+      if (status) {
+        status.className = "form-status is-error";
+        status.textContent = "Something went wrong sending your message. Please try again in a moment.";
+        status.hidden = false;
+      }
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
+      delete form.dataset.submitting;
+    }
+  });
+}
+
 function initPrint() {
   document.querySelectorAll("[data-print]").forEach((button) => {
     button.addEventListener("click", () => window.print());
@@ -1508,6 +1562,7 @@ ready(() => {
   initNav();
   initStore();
   initCoiRequest();
+  initContactForm();
   initPrint();
   initLightbox();
   initTrophyCase();
