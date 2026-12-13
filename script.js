@@ -283,17 +283,14 @@ function initContactForm() {
     }
 
     try {
-      const endpoint = form.action.includes("formsubmit.co/ajax/")
-        ? form.action
-        : form.action.replace("formsubmit.co/", "formsubmit.co/ajax/");
-      const response = await fetch(endpoint, {
+      const response = await fetch(form.action, {
         method: "POST",
         headers: { Accept: "application/json" },
         body: new FormData(form),
       });
       const data = await response.json();
-      if (!response.ok || data.success === "false" || data.success === false) {
-        throw new Error("FormSubmit rejected the message");
+      if (!response.ok || data.success !== true) {
+        throw new Error("Web3Forms rejected the message");
       }
       form.reset();
       if (status) {

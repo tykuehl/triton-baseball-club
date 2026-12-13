@@ -55,7 +55,7 @@ The workflow reads those secrets, updates `data/schedule.json`, and commits only
 
 ## Contact form
 
-The contact form posts to [FormSubmit](https://formsubmit.co). The address is only in the form `action`, not shown on the page. The first time a test message is submitted on the live site, FormSubmit emails that inbox a one-click activation link. Open that link to turn on delivery. After activation, FormSubmit provides a random hash token. You can replace the email in the form `action` with `https://formsubmit.co/` followed by that token.
+The contact form submits to [Web3Forms](https://web3forms.com) (`https://api.web3forms.com/submit`) using its public `access_key` instead of FormSubmit.
 
 ## Turn on the team store
 
