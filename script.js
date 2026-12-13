@@ -1573,3 +1573,11 @@ ready(() => {
   initHomeUpcoming(schedulePromise);
   initLeaderboard();
 });
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.warn("Tritons service worker failed to register.", error);
+    });
+  });
+}
