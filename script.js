@@ -583,8 +583,46 @@ function teamBadge(team) {
   return badge;
 }
 
-function placeLine(event) {
-  return [event.field, event.location].filter(Boolean).join(" · ");
+function displayLocation(location) {
+  return String(location || "")
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join(", ");
+}
+
+function isLinkableLocation(location) {
+  const value = String(location || "").replace(/\s+/g, " ").trim().toLowerCase();
+  return value !== "" && value !== "tbd" && value !== "location tbd";
+}
+
+function mapsLink(location, label) {
+  const link = document.createElement("a");
+  link.className = "place-link";
+  const query = String(location || "").replace(/\s+/g, " ").trim();
+  link.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = label;
+  const note = document.createElement("span");
+  note.className = "sr-only";
+  note.textContent = " (opens in a new tab)";
+  link.append(note);
+  return link;
+}
+
+function appendPlace(parent, event, className) {
+  const field = String(event.field || "").replace(/\s+/g, " ").trim();
+  const shown = displayLocation(event.location);
+  if (!field && !shown) return;
+
+  const line = document.createElement("p");
+  line.className = className;
+  if (field) line.append(document.createTextNode(field));
+  if (field && shown) line.append(document.createTextNode(" · "));
+  if (shown && isLinkableLocation(event.location)) line.append(mapsLink(event.location, shown));
+  else if (shown) line.append(document.createTextNode(shown));
+  parent.append(line);
 }
 
 function tournamentCard(event, games) {
@@ -606,13 +644,7 @@ function tournamentCard(event, games) {
     detail.textContent = event.detail;
     article.append(detail);
   }
-  const place = placeLine(event);
-  if (place) {
-    const line = document.createElement("p");
-    line.className = "tournament-place";
-    line.textContent = place;
-    article.append(line);
-  }
+  appendPlace(article, event, "tournament-place");
   if (!games.length) {
     const tba = document.createElement("p");
     tba.className = "tournament-tba";
@@ -700,13 +732,7 @@ function gameCard(event) {
     detail.textContent = event.detail;
     article.append(detail);
   }
-  const place = placeLine(event);
-  if (place) {
-    const line = document.createElement("p");
-    line.className = "game-place";
-    line.textContent = place;
-    article.append(line);
-  }
+  appendPlace(article, event, "game-place");
   const pill = resultPill(event);
   if (pill) article.append(pill);
   if (event.status === "final" && gcLinks[event.team]) {
@@ -1090,24 +1116,6 @@ function homeMetaText(event) {
   return label;
 }
 
-function homeCityLine(line) {
-  const match = String(line || "").match(/^(.*?)(?:,\s*|\s+)([A-Za-z]{2})$/);
-  if (!match) return line;
-  const city = match[1].replace(/,\s*$/, "").trim();
-  if (!city) return line;
-  return city + ", " + match[2].toUpperCase();
-}
-
-function homeLocation(location) {
-  const lines = String(location || "")
-    .split(/\r?\n/)
-    .map((line) => line.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-  if (!lines.length) return "";
-  if (lines.length === 1) return lines[0];
-  return homeCityLine(lines[lines.length - 1]);
-}
-
 function homeTeamPill(team) {
   const pill = document.createElement("span");
   const key = String(team || "").toLowerCase();
@@ -1145,11 +1153,12 @@ function homeUpcomingItem(event) {
   title.textContent = event.title || "";
   copy.append(meta, title);
 
-  const place = homeLocation(event.location);
+  const place = displayLocation(event.location);
   if (place) {
     const sub = document.createElement("p");
     sub.className = "upcoming-sub";
-    sub.textContent = place;
+    if (isLinkableLocation(event.location)) sub.append(mapsLink(event.location, place));
+    else sub.textContent = place;
     copy.append(sub);
   }
 

@@ -1662,6 +1662,16 @@ body.nav-open {
   color: var(--slate);
 }
 
+.tournament-card > .tournament-place .place-link {
+  color: var(--lime);
+  text-decoration-color: rgba(214, 255, 138, 0.7);
+}
+
+.tournament-card > .tournament-place .place-link:hover,
+.tournament-card > .tournament-place .place-link:focus-visible {
+  color: var(--white);
+}
+
 .tournament-tba {
   margin-top: 0.65rem;
   color: var(--lime);
@@ -1735,6 +1745,20 @@ body.nav-open {
 .game-detail,
 .game-place {
   color: #3e5168;
+}
+
+.place-link {
+  color: var(--navy-mid);
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-decoration-color: var(--green-bright);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.place-link:hover,
+.place-link:focus-visible {
+  color: var(--green-deep);
 }
 
 .schedule-empty,
@@ -2102,6 +2126,10 @@ body.nav-open {
   margin-top: 0.12rem;
   color: #3e5168;
   font-size: 0.92rem;
+}
+
+.upcoming-sub .place-link {
+  font-weight: 600;
 }
 
 .upcoming-empty {
@@ -3183,6 +3211,73 @@ body.nav-open {
   color: var(--lime);
 }
 
+.faq-list {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 48rem;
+}
+
+.faq-item {
+  border-radius: 12px;
+  background: var(--white);
+  border-top: 4px solid var(--green);
+  box-shadow: 0 1px 2px rgba(8, 47, 84, 0.05);
+}
+
+.faq-item summary {
+  position: relative;
+  display: block;
+  padding: 0.85rem 2.6rem 0.85rem 1.05rem;
+  cursor: pointer;
+  list-style: none;
+  color: var(--navy);
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "+";
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--green);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.faq-item[open] summary::after {
+  content: "\2212";
+}
+
+.faq-item p {
+  padding: 0 1.05rem 1rem;
+  max-width: 68ch;
+  color: #3e5168;
+}
+
+.faq-item a {
+  font-weight: 600;
+  text-decoration-color: var(--green-bright);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.faq-item a:hover,
+.faq-item a:focus-visible {
+  color: var(--green-deep);
+}
+
 @media (min-width: 860px) {
   .pillars {
     grid-template-columns: 1fr 1fr;
@@ -3240,8 +3335,13 @@ body.nav-open {
   }
 
   .pillar,
-  .expectations {
+  .expectations,
+  .faq-item {
     break-inside: avoid;
+  }
+
+  .faq-item > p {
+    display: block !important;
   }
 
   .team-banner,
