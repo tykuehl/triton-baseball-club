@@ -1,6 +1,6 @@
 {
   "timezone": "America/Los_Angeles",
-  "updated": "2026-12-12T23:03:23Z",
+  "updated": "2026-12-13T02:15:40Z",
   "teams": {
     "10U": {
       "name": "10U Tritons",
@@ -181,6 +181,39 @@
       "team_score": null,
       "opponent_score": null,
       "gc_game_id": "f1287c8b-b794-4e5e-8c31-2da99a933158"
+    },
+    {
+      "team": "10U",
+      "title": "Top Tier King Of The Northwest",
+      "kind": "tournament",
+      "allDay": true,
+      "start": "2027-04-23",
+      "end": "2027-04-25",
+      "location": "Puyallup WA",
+      "field": "",
+      "detail": "4-Game Guarantee. Location TBD."
+    },
+    {
+      "team": "10U",
+      "title": "Top Tier Cinco De Mayo",
+      "kind": "tournament",
+      "allDay": true,
+      "start": "2027-05-01",
+      "end": "2027-05-02",
+      "location": "Puyallup WA",
+      "field": "",
+      "detail": "3-Game Guarantee. Location TBD."
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10 U Season Concluded",
+      "kind": "tournament",
+      "allDay": true,
+      "start": "2027-05-03",
+      "end": "2027-05-03",
+      "location": "",
+      "field": "",
+      "detail": "Season over."
     }
   ]
 }
