@@ -23,7 +23,7 @@
   <link rel="preload" href="assets/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261213a">
+  <link rel="stylesheet" href="styles.css?v=20261213b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -450,12 +450,12 @@
           <img class="card-mark" src="assets/triton-badge.png" alt="" width="102" height="102">
           <p class="kicker">Program contact</p>
           <h2 class="section-title">Contact</h2>
-          <p>Questions about sponsorships, tryouts, coaching, tournaments, or anything else? Send us a message below.</p>
+          <p>Questions about sponsorships, player inquiries, coaching, tournaments, or anything else? Send us a message below.</p>
           <h3 class="form-title">Send a Message</h3>
           <form class="message-form" id="contact-form" action="https://formsubmit.co/tykuehl@gmail.com" method="POST">
             <input type="hidden" name="_subject" value="New message from Tritons Baseball Club website">
             <input type="hidden" name="_template" value="table">
-            <input type="hidden" name="_captcha" value="true">
+            <input type="hidden" name="_captcha" value="false">
             <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="field">
               <label for="contact-name">Name</label>
@@ -493,6 +493,7 @@
               <textarea id="contact-message" name="message" required rows="5"></textarea>
             </div>
             <button class="btn btn-primary" type="submit">Send Message</button>
+            <p class="form-status" id="contact-form-status" role="status" aria-live="polite" hidden></p>
           </form>
         </div>
         <div class="card coi-card">
@@ -639,7 +640,7 @@
       <path d="M2.5 20.85c2.5-.9 5.1-1.15 8-.45 2.6.65 5.2.5 8.4-.6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
     </symbol>
   </svg>
-  <script src="script.js?v=20261213a" defer></script>
+  <script src="script.js?v=20261213b" defer></script>
   <script src="https://widgets.gc.com/static/js/sdk.v1.js"></script>
 </body>
 </html>
