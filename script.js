@@ -382,10 +382,8 @@ function initSchedule(schedulePromise) {
 
   let activeTeam = "all";
   let activeStatus = "all";
-  let practicesOnly = false;
   let data = null;
   let failed = false;
-  const practiceButton = document.querySelector("#filter-practices");
 
   function wireTabs(tabs, read, apply) {
     tabs.forEach((button, index) => {
@@ -417,14 +415,6 @@ function initSchedule(schedulePromise) {
   wireTabs(teamTabs, (button) => button.getAttribute("data-team") || "all", selectTeam);
   wireTabs(statusTabs, (button) => button.getAttribute("data-status") || "all", selectStatus);
 
-  if (practiceButton) {
-    practiceButton.addEventListener("click", () => {
-      practicesOnly = practiceButton.getAttribute("aria-pressed") !== "true";
-      practiceButton.setAttribute("aria-pressed", practicesOnly ? "true" : "false");
-      render();
-    });
-  }
-
   function render() {
     if (failed) return;
     list.replaceChildren();
@@ -434,10 +424,18 @@ function initSchedule(schedulePromise) {
     }
     const events = (data.events || []).filter((event) => event && event.start && (activeTeam === "all" || event.team === activeTeam));
     events.sort((a, b) => String(a.start).localeCompare(String(b.start)) || String(a.title || "").localeCompare(String(b.title || "")));
-    const visible = practicesOnly ? events.filter(isPracticeEvent) : events;
-    const blocks = filterBlocks(groupSchedule(visible), activeStatus);
+    if (activeStatus === "practices") {
+      const today = pacificToday();
+      const practices = events.filter((event) => isPracticeEvent(event) && dayKey(event) >= today);
+      if (practices.length === 0) {
+        list.append(note("No upcoming practices posted for this team yet. Check GameChanger for the latest.", "schedule-empty"));
+        return;
+      }
+      practices.forEach((event) => list.append(gameCard(event)));
+      return;
+    }
+    const blocks = filterBlocks(groupSchedule(events), activeStatus);
     if (blocks.length === 0) {
-      if (practicesOnly) return;
       const message = activeStatus === "results" ? NO_FINALS : EMPTY_SCHEDULE;
       list.append(note(message, "schedule-empty"));
       return;
