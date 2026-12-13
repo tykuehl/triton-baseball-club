@@ -3257,6 +3257,21 @@ body.nav-open {
   margin-top: 0.55rem;
 }
 
+.pillar a,
+.section-intro a {
+  font-weight: 600;
+  text-decoration-color: var(--green-bright);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.pillar a:hover,
+.pillar a:focus-visible,
+.section-intro a:hover,
+.section-intro a:focus-visible {
+  color: var(--green-deep);
+}
+
 .expectations {
   display: grid;
   gap: 1.05rem;
