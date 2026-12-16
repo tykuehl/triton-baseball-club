@@ -2446,6 +2446,7 @@ body.nav-open {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-color: var(--navy-mid) transparent;
+  align-items: start;
 }
 
 .filmstrip .shot {
@@ -2659,7 +2660,8 @@ body.nav-open {
 }
 
 /* Game-day uniform cards share a 3:2 frame so the four photos stay even. */
-.gallery .shot-hat img {
+.gallery .shot-hat img,
+.filmstrip .shot-hat img {
   aspect-ratio: 3 / 2;
   object-fit: contain;
   background: var(--white);
@@ -3136,8 +3138,13 @@ body.nav-open {
 }
 
 .lightbox {
+  /* The margin reset on * drops the dialog's auto margins, which pins it to the left. */
+  position: fixed;
+  inset: 0;
   width: min(960px, calc(100% - 1.5rem));
+  height: fit-content;
   max-height: calc(100dvh - 1.5rem);
+  margin: auto;
   padding: 0;
   border: 0;
   border-radius: 12px;
@@ -3449,6 +3456,42 @@ body.nav-open {
 
   .jersey {
     border: 1px solid black;
+  }
+
+  /* Print rosters button: Spring 2027 teams only, one team per page. */
+  body.print-rosters .skip-link,
+  body.print-rosters .site-header,
+  body.print-rosters .site-footer,
+  body.print-rosters main > :not(#teams),
+  body.print-rosters #teams .teams-tools,
+  body.print-rosters #teams .leadership,
+  body.print-rosters #teams .team-follow {
+    display: none !important;
+  }
+
+  body.print-rosters,
+  body.print-rosters #teams {
+    background: white !important;
+  }
+
+  body.print-rosters #teams.band {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  body.print-rosters .team-list > .team {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.print-rosters .team-list > .team + .team {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  body.print-rosters .sport-badge {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
 

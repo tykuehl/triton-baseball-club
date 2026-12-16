@@ -316,7 +316,28 @@ function initContactForm() {
 
 function initPrint() {
   document.querySelectorAll("[data-print]").forEach((button) => {
-    button.addEventListener("click", () => window.print());
+    button.addEventListener("click", () => {
+      document.body.classList.add("print-rosters");
+      const printMedia = window.matchMedia("print");
+      let restored = false;
+      const restore = () => {
+        if (restored) return;
+        restored = true;
+        document.body.classList.remove("print-rosters");
+        window.removeEventListener("afterprint", restore);
+        printMedia.removeEventListener("change", onMedia);
+      };
+      const onMedia = (event) => {
+        if (!event.matches) restore();
+      };
+      window.addEventListener("afterprint", restore);
+      printMedia.addEventListener("change", onMedia);
+      try {
+        window.print();
+      } catch (error) {
+        restore();
+      }
+    });
   });
 }
 
