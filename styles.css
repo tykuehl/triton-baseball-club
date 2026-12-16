@@ -3465,7 +3465,9 @@ body.nav-open {
   body.print-rosters main > :not(#teams),
   body.print-rosters #teams .teams-tools,
   body.print-rosters #teams .leadership,
-  body.print-rosters #teams .team-follow {
+  body.print-rosters #teams .team-follow,
+  body.print-rosters .team .record,
+  body.print-rosters .team .level-tag {
     display: none !important;
   }
 
