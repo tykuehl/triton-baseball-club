@@ -3481,14 +3481,39 @@ body.nav-open {
     padding-bottom: 0;
   }
 
+  /* WebKit (iPhone Safari) does not honor break-before or break-inside on
+     grid items, so .team-list has to be a block here. Otherwise 11U only
+     starts a new page when 10U happens to fill the previous one, and a
+     shorter card lets the next team begin on the same page.
+     overflow:hidden and border-radius on .team also slice the rounded
+     border onto the following page. */
+  body.print-rosters .team-list {
+    display: block;
+  }
+
   body.print-rosters .team-list > .team {
+    display: block;
+    overflow: visible;
+    /* A rounded border is what WebKit paints again as a stray curve
+       at the top of the next page. Square corners stay on their own page. */
+    border-radius: 0;
     break-inside: avoid;
     page-break-inside: avoid;
+    -webkit-column-break-inside: avoid;
   }
 
   body.print-rosters .team-list > .team + .team {
     break-before: page;
     page-break-before: always;
+  }
+
+  /* The section heading sits on the 10U page. iPhone Safari's printable
+     area, below its own header and footer, is a little shorter than
+     desktop Chrome, so the 3rem row height lets the 10U border slip
+     onto the next page. A slightly shorter print row keeps 10U with the
+     heading and keeps the taller 12U card on one page. */
+  body.print-rosters .roster-list li {
+    min-height: 2.7rem;
   }
 
   body.print-rosters .sport-badge {
