@@ -51,7 +51,7 @@ After this branch is on `main`:
 
 3. Open **Actions → Sync GameChanger schedule → Run workflow**.
 
-The workflow reads those secrets, updates `data/schedule.json`, and commits only when the file changed. The same run also refreshes each team’s Spring 2027 win-loss-tie record from GameChanger’s public team page, and matches public game results onto scheduled games. No secret is needed for records or scores. Rosters are not imported. The combined record is on `records.html`.
+The workflow reads those secrets, updates `data/schedule.json`, and commits only when the file changed. The same run also refreshes each team’s Spring 2027 win-loss-tie record from GameChanger’s public team page, and matches public game results onto scheduled games. Games are reconciled against that public games list so a lagging calendar feed cannot restore deleted placeholders or hide official games. Placeholder games that are still in GameChanger stay on the schedule. If the public games endpoint is unavailable, existing games are left in place. No secret is needed for records or scores. Rosters are not imported. The combined record is on `records.html`.
 
 ## Contact form
 

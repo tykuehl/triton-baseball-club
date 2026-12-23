@@ -12,6 +12,12 @@ This script never prints those URLs and never writes them into
 data/schedule.json. An empty or missing variable leaves that team's
 existing events in place.
 
+The calendar feed can lag behind GameChanger. After events are loaded,
+games are reconciled against the public games list so deleted
+placeholder games cannot come back and official games still appear.
+Placeholder games that are still on the public list are kept. If the
+public games endpoint is unavailable, existing games are not removed.
+
 Spring 2027 win-loss-tie records are read from GameChanger's public
 team endpoint (no token). Player lists are not read. Rosters on the
 site stay hand-edited, including the 12U list of 12 players.
@@ -55,6 +61,7 @@ SECRET_ENV = {
     "11U": "GC_ICS_11U",
     "12U": "GC_ICS_12U",
 }
+MATCH_WINDOW_SECONDS = 30 * 60
 FIELD_RE = re.compile(r"field\s*#\s*(\d+)", re.IGNORECASE)
 FEE_RE = re.compile(r"(\$|\bfee\b|\bcost\b|\bprice\b)", re.IGNORECASE)
 MATCHUP_RE = re.compile(r"(?:^|\s)(?:@|vs\.?|versus)(?:\s|$)", re.IGNORECASE)
@@ -427,7 +434,7 @@ def fetch_public_games(team: str) -> list | None:
         code = getattr(exc, "code", None)
         detail = f" HTTP {code}" if code else ""
         print(
-            f"{team}: public games unavailable ({type(exc).__name__}{detail}); leaving scores unchanged.",
+            f"{team}: public games unavailable ({type(exc).__name__}{detail}); leaving games and scores unchanged.",
             file=sys.stderr,
         )
         return None
@@ -437,30 +444,208 @@ def fetch_public_games(team: str) -> list | None:
         for key in ("games", "data", "items"):
             if isinstance(payload.get(key), list):
                 return [game for game in payload[key] if isinstance(game, dict)]
-    return []
+    print(
+        f"{team}: public games response was not a list; leaving games and scores unchanged.",
+        file=sys.stderr,
+    )
+    return None
+
+
+def public_game_id(game: dict) -> str:
+    value = game.get("id")
+    return str(value).strip() if value else ""
+
+
+def public_opponent(game: dict) -> str:
+    opponent_team = game.get("opponent_team") if isinstance(game.get("opponent_team"), dict) else {}
+    return str(opponent_team.get("name") or "").strip()
+
+
+def iso_from_instant(instant: datetime | None) -> str:
+    if instant is None:
+        return ""
+    return instant.astimezone(PACIFIC).replace(microsecond=0).isoformat()
+
+
+def title_from_public_game(team: str, game: dict) -> str:
+    opponent = public_opponent(game) or "TBD"
+    side = str(game.get("home_away") or "").strip().lower()
+    if side == "home":
+        return f"Tritons {team} vs {opponent}"
+    return f"Tritons {team} @ {opponent}"
+
+
+def start_delta_seconds(event: dict, game: dict) -> float | None:
+    start = parse_instant(event.get("start") or "")
+    game_start = parse_instant(game.get("start_ts") or "")
+    if not start or not game_start:
+        return None
+    return abs((start - game_start).total_seconds())
+
+
+def overlay_public_game(team: str, event: dict | None, game: dict) -> dict:
+    start = parse_instant(game.get("start_ts") or "")
+    end = parse_instant(game.get("end_ts") or "") or start
+    base = dict(event) if isinstance(event, dict) else {}
+    ordered = {
+        "team": team,
+        "title": title_from_public_game(team, game),
+        "kind": "game",
+        "allDay": False,
+        "start": iso_from_instant(start) if start else base.get("start") or "",
+        "end": iso_from_instant(end) if end else base.get("end") or "",
+        "location": base.get("location") or "",
+        "field": base.get("field") or "",
+        "detail": base.get("detail") or "",
+    }
+    for key in ("status", "result", "team_score", "opponent_score", "gc_game_id"):
+        if key in base:
+            ordered[key] = base[key]
+    if game.get("id"):
+        ordered["gc_game_id"] = game.get("id")
+    return ordered
 
 
 def match_public_game(event: dict, games: list) -> dict | None:
-    start = parse_instant(event.get("start") or "")
+    event_id = str(event.get("gc_game_id") or "").strip()
+    if event_id:
+        for game in games:
+            if public_game_id(game) == event_id:
+                return game
     opponent = opponent_name(event.get("title") or "")
-    ranked = []
+    timed = []
+    named = []
     for game in games:
-        game_start = parse_instant(game.get("start_ts") or "")
-        delta = None
-        time_ok = False
-        if start and game_start:
-            delta = abs((start - game_start).total_seconds())
-            time_ok = delta <= 30 * 60
-        opponent_team = game.get("opponent_team") if isinstance(game.get("opponent_team"), dict) else {}
-        name_ok = names_match(opponent, opponent_team.get("name") or "")
-        if not time_ok and not name_ok:
+        delta = start_delta_seconds(event, game)
+        time_ok = delta is not None and delta <= MATCH_WINDOW_SECONDS
+        name_ok = names_match(opponent, public_opponent(game))
+        if time_ok and name_ok:
+            named.append((delta, game))
+        elif time_ok:
+            timed.append((delta, game))
+    if named:
+        named.sort(key=lambda item: item[0])
+        return named[0][1]
+    if len(timed) == 1:
+        return timed[0][1]
+    return None
+
+
+def reconcile_team_events(team: str, events: list[dict], public_games: list | None) -> list[dict]:
+    """Keep calendar details, but trust the public games list for which games exist.
+
+    A lagging ICS feed can still contain deleted placeholders or omit newly
+    added official games. Placeholders that remain on the public list stay.
+    """
+    if public_games is None:
+        return events
+
+    others = [event for event in events if event.get("kind") != "game"]
+    calendar_games = [dict(event) for event in events if isinstance(event, dict) and event.get("kind") == "game"]
+    unmatched_events = list(range(len(calendar_games)))
+    unmatched_public = [game for game in public_games if isinstance(game, dict)]
+    pairs: list[tuple[int, dict]] = []
+
+    def take(index: int, game: dict) -> None:
+        unmatched_events.remove(index)
+        for public_index, item in enumerate(unmatched_public):
+            if item is game:
+                unmatched_public.pop(public_index)
+                break
+        pairs.append((index, game))
+
+    public_by_id = {public_game_id(game): game for game in unmatched_public if public_game_id(game)}
+    for index in list(unmatched_events):
+        event_id = str(calendar_games[index].get("gc_game_id") or "").strip()
+        game = public_by_id.get(event_id)
+        if game is not None and any(item is game for item in unmatched_public):
+            take(index, game)
+
+    for index in list(unmatched_events):
+        event = calendar_games[index]
+        opponent = opponent_name(event.get("title") or "")
+        candidates = []
+        for game in unmatched_public:
+            delta = start_delta_seconds(event, game)
+            if delta is None or delta > MATCH_WINDOW_SECONDS:
+                continue
+            if names_match(opponent, public_opponent(game)):
+                candidates.append((delta, game))
+        if not candidates:
             continue
-        closeness = -(delta if delta is not None else 10**12)
-        ranked.append(((2 if time_ok and name_ok else 1 if time_ok else 0, closeness), game))
-    if not ranked:
-        return None
-    ranked.sort(key=lambda item: item[0], reverse=True)
-    return ranked[0][1]
+        candidates.sort(key=lambda item: item[0])
+        game = candidates[0][1]
+        if any(item is game for item in unmatched_public):
+            take(index, game)
+
+    for index in list(unmatched_events):
+        event = calendar_games[index]
+        candidates = []
+        for game in unmatched_public:
+            delta = start_delta_seconds(event, game)
+            if delta is not None and delta <= MATCH_WINDOW_SECONDS:
+                candidates.append((delta, game))
+        if len(candidates) != 1:
+            continue
+        game = candidates[0][1]
+        rival_events = 0
+        for other in unmatched_events:
+            other_delta = start_delta_seconds(calendar_games[other], game)
+            if other_delta is not None and other_delta <= MATCH_WINDOW_SECONDS:
+                rival_events += 1
+        if rival_events == 1 and any(item is game for item in unmatched_public):
+            take(index, game)
+
+    reconciled = [overlay_public_game(team, calendar_games[index], game) for index, game in pairs]
+    for game in unmatched_public:
+        reconciled.append(overlay_public_game(team, None, game))
+    reconciled = dedupe_team_games(reconciled, public_games)
+    return others + reconciled
+
+
+def dedupe_team_games(games: list[dict], public_games: list) -> list[dict]:
+    public_ids = {public_game_id(game) for game in public_games if public_game_id(game)}
+    by_id: dict[str, dict] = {}
+    no_id: list[dict] = []
+    for game in games:
+        game_id = str(game.get("gc_game_id") or "").strip()
+        if not game_id:
+            no_id.append(game)
+            continue
+        previous = by_id.get(game_id)
+        if previous is None:
+            by_id[game_id] = game
+            continue
+        if (game.get("location") or game.get("field")) and not (previous.get("location") or previous.get("field")):
+            by_id[game_id] = game
+
+    kept = list(by_id.values())
+    for game in no_id:
+        kept.append(game)
+
+    by_start: dict[str, list[dict]] = {}
+    for game in kept:
+        by_start.setdefault(str(game.get("start") or ""), []).append(game)
+
+    deduped = []
+    for start, group in by_start.items():
+        if len(group) == 1:
+            deduped.extend(group)
+            continue
+        official = [game for game in group if str(game.get("gc_game_id") or "").strip() in public_ids]
+        if len(official) >= 1:
+            # Two official games at the same start would be unusual; keep those
+            # and drop leftovers that are not on the public list.
+            seen = set()
+            for game in official:
+                game_id = str(game.get("gc_game_id") or "").strip()
+                if game_id in seen:
+                    continue
+                seen.add(game_id)
+                deduped.append(game)
+            continue
+        deduped.append(group[0])
+    return deduped
 
 
 def extract_scores(game: dict) -> tuple:
@@ -612,6 +797,7 @@ def main() -> int:
             fresh_events = fetch_team_events(team, feed_url)
             events_by_team[team] = fresh_events if fresh_events is not None else existing_events(existing, team)
         public_games = fetch_public_games(team)
+        events_by_team[team] = reconcile_team_events(team, events_by_team[team], public_games)
         events_by_team[team] = [apply_public_game(event, public_games) for event in events_by_team[team]]
 
     updated = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
