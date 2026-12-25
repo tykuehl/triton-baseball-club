@@ -1,6 +1,6 @@
 {
   "timezone": "America/Los_Angeles",
-  "updated": "2026-12-23T22:47:15Z",
+  "updated": "2026-12-25T06:07:20Z",
   "teams": {
     "10U": {
       "name": "10U Tritons",
@@ -85,11 +85,11 @@
       "location": "",
       "field": "",
       "detail": "",
+      "gc_game_id": "bf1439b4-2e46-4c7e-8fd2-11d0807cff2b",
       "status": "scheduled",
       "result": null,
       "team_score": null,
-      "opponent_score": null,
-      "gc_game_id": "bf1439b4-2e46-4c7e-8fd2-11d0807cff2b"
+      "opponent_score": null
     },
     {
       "team": "12U",
@@ -101,11 +101,11 @@
       "location": "",
       "field": "",
       "detail": "",
+      "gc_game_id": "42e97559-7d6e-4761-bdcc-41902831c922",
       "status": "scheduled",
       "result": null,
       "team_score": null,
-      "opponent_score": null,
-      "gc_game_id": "42e97559-7d6e-4761-bdcc-41902831c922"
+      "opponent_score": null
     },
     {
       "team": "10U",
@@ -114,14 +114,14 @@
       "allDay": false,
       "start": "2027-01-29T14:20:00-08:00",
       "end": "2027-01-29T15:35:00-08:00",
-      "location": "NW Sportshub\nCentralia",
+      "location": "NW Sportshub\nCentralia, WA, United States",
       "field": "",
       "detail": "",
+      "gc_game_id": "8b33c721-262d-4011-9db9-cffcfd10d288",
       "status": "scheduled",
       "result": null,
       "team_score": null,
-      "opponent_score": null,
-      "gc_game_id": "8b33c721-262d-4011-9db9-cffcfd10d288"
+      "opponent_score": null
     },
     {
       "team": "10U",
@@ -130,14 +130,14 @@
       "allDay": false,
       "start": "2027-01-29T15:40:00-08:00",
       "end": "2027-01-29T16:55:00-08:00",
-      "location": "NW Sportshub\nCentralia",
+      "location": "NW Sportshub\nCentralia, WA, United States",
       "field": "",
       "detail": "",
+      "gc_game_id": "e51a0e2a-f40f-4f6c-8932-b647961ba994",
       "status": "scheduled",
       "result": null,
       "team_score": null,
-      "opponent_score": null,
-      "gc_game_id": "e51a0e2a-f40f-4f6c-8932-b647961ba994"
+      "opponent_score": null
     },
     {
       "team": "10U",
@@ -157,14 +157,14 @@
       "allDay": false,
       "start": "2027-02-19T17:00:00-08:00",
       "end": "2027-02-19T18:15:00-08:00",
-      "location": "NW Sportshub\nCentralia",
+      "location": "NW Sportshub\nCentralia, WA, United States",
       "field": "",
       "detail": "",
+      "gc_game_id": "fae48469-1b8a-431e-b246-2d06f9a73c32",
       "status": "scheduled",
       "result": null,
       "team_score": null,
-      "opponent_score": null,
-      "gc_game_id": "fae48469-1b8a-431e-b246-2d06f9a73c32"
+      "opponent_score": null
     },
     {
       "team": "10U",
@@ -173,14 +173,14 @@
       "allDay": false,
       "start": "2027-02-19T18:20:00-08:00",
       "end": "2027-02-19T19:35:00-08:00",
-      "location": "NW Sportshub\nCentralia",
+      "location": "NW Sportshub\nCentralia, WA, United States",
       "field": "",
       "detail": "",
+      "gc_game_id": "e707efdc-d766-4fbb-bbf4-54ac10873f67",
       "status": "scheduled",
       "result": null,
       "team_score": null,
-      "opponent_score": null,
-      "gc_game_id": "e707efdc-d766-4fbb-bbf4-54ac10873f67"
+      "opponent_score": null
     },
     {
       "team": "12U",
@@ -189,14 +189,14 @@
       "allDay": false,
       "start": "2027-02-20T21:20:00-08:00",
       "end": "2027-02-20T22:35:00-08:00",
-      "location": "NW Sportshub\nCentralia",
+      "location": "NW Sportshub\nCentralia, WA, United States",
       "field": "",
       "detail": "",
+      "gc_game_id": "73f07d93-db59-4331-80d9-7be55290f1c8",
       "status": "scheduled",
       "result": null,
       "team_score": null,
-      "opponent_score": null,
-      "gc_game_id": "73f07d93-db59-4331-80d9-7be55290f1c8"
+      "opponent_score": null
     },
     {
       "team": "10U",
