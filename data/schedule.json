@@ -1,6 +1,6 @@
 {
   "timezone": "America/Los_Angeles",
-  "updated": "2026-12-25T06:07:20Z",
+  "updated": "2026-12-28T22:08:04Z",
   "teams": {
     "10U": {
       "name": "10U Tritons",
@@ -49,17 +49,6 @@
       "allDay": false,
       "start": "2026-12-21T18:00:00-08:00",
       "end": "2026-12-21T19:30:00-08:00",
-      "location": "700 Israel Rd SW\nTumwater WA",
-      "field": "",
-      "detail": ""
-    },
-    {
-      "team": "12U",
-      "title": "Tritons 12U Practice",
-      "kind": "event",
-      "allDay": false,
-      "start": "2026-12-28T18:00:00-08:00",
-      "end": "2026-12-28T19:30:00-08:00",
       "location": "700 Israel Rd SW\nTumwater WA",
       "field": "",
       "detail": ""
