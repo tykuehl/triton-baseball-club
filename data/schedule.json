@@ -1,6 +1,6 @@
 {
   "timezone": "America/Los_Angeles",
-  "updated": "2026-12-28T22:08:04Z",
+  "updated": "2026-12-29T18:09:20Z",
   "teams": {
     "10U": {
       "name": "10U Tritons",
@@ -52,6 +52,50 @@
       "location": "700 Israel Rd SW\nTumwater WA",
       "field": "",
       "detail": ""
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-01-07T19:30:00-08:00",
+      "end": "2027-01-07T20:45:00-08:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-01-14T19:30:00-08:00",
+      "end": "2027-01-14T20:45:00-08:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-01-21T19:30:00-08:00",
+      "end": "2027-01-21T20:45:00-08:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-01-28T19:30:00-08:00",
+      "end": "2027-01-28T20:45:00-08:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
     },
     {
       "team": "10U",
@@ -130,6 +174,39 @@
     },
     {
       "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-02-04T19:30:00-08:00",
+      "end": "2027-02-04T20:45:00-08:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-02-11T19:30:00-08:00",
+      "end": "2027-02-11T20:45:00-08:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-02-18T19:30:00-08:00",
+      "end": "2027-02-18T20:45:00-08:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
       "title": "Top Tier Hub City Bash",
       "kind": "tournament",
       "allDay": true,
@@ -189,6 +266,105 @@
     },
     {
       "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-02-25T19:30:00-08:00",
+      "end": "2027-02-25T20:45:00-08:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-03-04T19:30:00-08:00",
+      "end": "2027-03-04T20:45:00-08:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-03-11T19:30:00-08:00",
+      "end": "2027-03-11T20:45:00-08:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-03-18T19:30:00-07:00",
+      "end": "2027-03-18T20:45:00-07:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-03-25T19:30:00-07:00",
+      "end": "2027-03-25T20:45:00-07:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-04-01T19:30:00-07:00",
+      "end": "2027-04-01T20:45:00-07:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-04-08T19:30:00-07:00",
+      "end": "2027-04-08T20:45:00-07:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-04-15T19:30:00-07:00",
+      "end": "2027-04-15T20:45:00-07:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-04-22T19:30:00-07:00",
+      "end": "2027-04-22T20:45:00-07:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
+    },
+    {
+      "team": "10U",
       "title": "Top Tier King Of The Northwest",
       "kind": "tournament",
       "allDay": true,
@@ -197,6 +373,17 @@
       "location": "Puyallup WA",
       "field": "",
       "detail": "4-Game Guarantee. Location TBD."
+    },
+    {
+      "team": "10U",
+      "title": "Tritons 10U Practice",
+      "kind": "event",
+      "allDay": false,
+      "start": "2027-04-29T19:30:00-07:00",
+      "end": "2027-04-29T20:45:00-07:00",
+      "location": "700 Israel Rd SW\nTumwater WA",
+      "field": "",
+      "detail": "Birdcage indoor facility. No cleats, no food or Drinks (besides water). Leave it cleaner than we found it!"
     },
     {
       "team": "10U",
